@@ -64,8 +64,6 @@
         android:appCategory="game"
         android:isGame="true">
 
-        <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
-        <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
 
         <meta-data
             android:name="com.google.android.gms.games.APP_ID"
