@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Blocky Steve head -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M8,3 H16 V11 H8 Z M9.5,6 V7.5 H11 V6 H9.5 Z M13,6 V7.5 H14.5 V6 H13 Z" />
+    <!-- Blocky shoulders & torso -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M4,12 H20 V17 H17 V21 H7 V17 H4 Z" />
+</vector>
