@@ -188,7 +188,6 @@ final class NewsAdapter extends RecyclerView.Adapter<NewsAdapter.Holder> {
     static final class Holder extends RecyclerView.ViewHolder {
         final MaterialCardView card;
         final ImageView image;
-        final ImageView image;
         final TextView title;
         final TextView summary;
         final TextView category;
@@ -200,7 +199,6 @@ final class NewsAdapter extends RecyclerView.Adapter<NewsAdapter.Holder> {
         Holder(View itemView) {
             super(itemView);
             card = itemView.findViewById(R.id.news_card);
-            image = itemView.findViewById(R.id.news_item_image);
             image = itemView.findViewById(R.id.news_item_image);
             title = itemView.findViewById(R.id.news_item_title);
             summary = itemView.findViewById(R.id.news_item_summary);
