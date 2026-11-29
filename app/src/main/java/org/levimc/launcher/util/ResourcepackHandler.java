@@ -54,7 +54,7 @@ public class ResourcepackHandler {
                 return;
             }
 
-            FeatureSettings.StorageType storageType = FeatureSettings.getInstance().getStorageType();
+            FeatureSettings.StorageType storageType = FeatureSettings.StorageType.INTERNAL;
             FeatureSettings.StorageType resolved = LauncherStorage.normalizeContentStorageType(
                     storageType, currentVersion.versionIsolation);
             File root = LauncherStorage.getContentGameDataDir(
