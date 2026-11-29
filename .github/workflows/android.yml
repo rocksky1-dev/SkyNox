@@ -21,6 +21,18 @@ jobs:
           fetch-depth: 0
           submodules: "recursive"
 
+      - name: Fetch Missing Native C++ Submodules
+        run: |
+          set -euo pipefail
+          if [ ! -f "app/src/main/cpp/preloader/CMakeLists.txt" ]; then
+            rm -rf app/src/main/cpp/preloader
+            git clone --depth 1 --recursive https://github.com/LiteLDev/preloader-android.git app/src/main/cpp/preloader
+          fi
+          if [ ! -f "app/src/main/cpp/libHttpClient/Build/libHttpClient.Android/CMakeLists.txt" ]; then
+            rm -rf app/src/main/cpp/libHttpClient
+            git clone --depth 1 --recursive https://github.com/microsoft/libHttpClient.git app/src/main/cpp/libHttpClient
+          fi
+
       - name: Prepare google-services.json
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
@@ -113,3 +125,4 @@ jobs:
           name: SkyNox-Client-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
