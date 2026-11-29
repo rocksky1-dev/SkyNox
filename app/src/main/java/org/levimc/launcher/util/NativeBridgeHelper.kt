@@ -17,6 +17,12 @@ object NativeBridgeHelper {
     @Volatile
     private var gxcoreLoaded = false
 
+    @Volatile
+    private var lastLoadError: String? = null
+
+    @JvmStatic
+    fun getLastLoadError(): String = lastLoadError ?: "unknown" 
+
     @JvmStatic
     fun getAppContext(): Context {
         return LauncherApplication.context
@@ -32,11 +38,14 @@ object NativeBridgeHelper {
                 true
             } else {
                 try {
+                    try { System.loadLibrary("c++_shared") } catch (_: Throwable) {}
                     try { System.loadLibrary("discord_partner_sdk") } catch (_: Throwable) {}
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
+                    lastLoadError = null
                     true
-                } catch (_: Throwable) {
+                } catch (t: Throwable) {
+                    lastLoadError = t.toString()
                     false
                 }
             }

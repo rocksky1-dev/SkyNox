@@ -9,7 +9,13 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.ImageView;
 import android.widget.TextView;
+
+import com.bumptech.glide.Glide;
+
+import com.bumptech.glide.Glide;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -86,6 +92,24 @@ final class NewsAdapter extends RecyclerView.Adapter<NewsAdapter.Holder> {
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         NewsItem item = items.get(position);
+        if (holder.image != null) {
+            if (!TextUtils.isEmpty(item.imageUrl)) {
+                holder.image.setVisibility(View.VISIBLE);
+                Glide.with(holder.image).load(item.imageUrl).centerCrop().into(holder.image);
+            } else {
+                Glide.with(holder.image).clear(holder.image);
+                holder.image.setVisibility(View.GONE);
+            }
+        }
+        if (holder.image != null) {
+            if (!TextUtils.isEmpty(item.imageUrl)) {
+                holder.image.setVisibility(View.VISIBLE);
+                Glide.with(holder.image).load(item.imageUrl).centerCrop().into(holder.image);
+            } else {
+                Glide.with(holder.image).clear(holder.image);
+                holder.image.setVisibility(View.GONE);
+            }
+        }
         holder.title.setText(item.title);
         holder.summary.setText(item.summary);
         holder.summary.setVisibility(TextUtils.isEmpty(item.summary) ? View.GONE : View.VISIBLE);
@@ -163,6 +187,8 @@ final class NewsAdapter extends RecyclerView.Adapter<NewsAdapter.Holder> {
 
     static final class Holder extends RecyclerView.ViewHolder {
         final MaterialCardView card;
+        final ImageView image;
+        final ImageView image;
         final TextView title;
         final TextView summary;
         final TextView category;
@@ -174,6 +200,8 @@ final class NewsAdapter extends RecyclerView.Adapter<NewsAdapter.Holder> {
         Holder(View itemView) {
             super(itemView);
             card = itemView.findViewById(R.id.news_card);
+            image = itemView.findViewById(R.id.news_item_image);
+            image = itemView.findViewById(R.id.news_item_image);
             title = itemView.findViewById(R.id.news_item_title);
             summary = itemView.findViewById(R.id.news_item_summary);
             category = itemView.findViewById(R.id.news_item_category);

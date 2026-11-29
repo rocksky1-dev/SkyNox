@@ -30,7 +30,7 @@ public final class NewsRepository {
         void onResult(NewsFeed feed, Throwable error);
     }
 
-    public static final String REMOTE_URL = "https://raw.githubusercontent.com/LiteLDev/LeviLauncher-Android/main/resources/launcher/news.json";
+    public static final String REMOTE_URL = "https://launchercontent.mojang.com/v2/bedrockPatchNotes.json";
     private static final String ASSET_PATH = "launcher/news.json";
     private static final String CACHE_FILE = "launcher_news.json";
     private static final String PREFS = "launcher_news_repository";
@@ -128,6 +128,42 @@ public final class NewsRepository {
     }
 
     private static NewsFeed parse(String json) {
+        try {
+            org.json.JSONObject root = new org.json.JSONObject(json);
+            if (root.has("entries")) {
+                org.json.JSONArray entries = root.getJSONArray("entries");
+                NewsFeed feed = new NewsFeed();
+                feed.schemaVersion = 1;
+                feed.items = new ArrayList<>();
+                int limit = Math.min(entries.length(), 30);
+                for (int i = 0; i < limit; i++) {
+                    org.json.JSONObject e = entries.getJSONObject(i);
+                    NewsItem item = new NewsItem();
+                    item.id = e.optString("id", "bedrock-" + i);
+                    item.title = e.optString("title", "Minecraft Bedrock Update");
+                    item.summary = e.optString("shortText", "");
+                    item.publishedAt = e.optString("date", "");
+                    String type = e.optString("type", "release");
+                    item.category = "beta".equalsIgnoreCase(type) ? "Bedrock Beta" : "Bedrock Release";
+                    item.important = "release".equalsIgnoreCase(type) && i == 0;
+                    item.notify = i == 0;
+                    org.json.JSONObject img = e.optJSONObject("image");
+                    if (img != null) {
+                        String imgUrl = img.optString("url", "");
+                        if (!imgUrl.isEmpty()) {
+                            item.imageUrl = imgUrl.startsWith("http") ? imgUrl : "https://launchercontent.mojang.com" + imgUrl;
+                        }
+                    }
+                    String cp = e.optString("contentPath", "");
+                    item.url = "https://feedback.minecraft.net/hc/en-us/sections/360001186971-Release-Changelogs";
+                    if (!cp.isEmpty() && cp.startsWith("http")) item.url = cp;
+                    feed.items.add(item);
+                }
+                feed.items.sort(Comparator.comparing((NewsItem it) -> it.publishedAt == null ? "" : it.publishedAt).reversed());
+                return feed;
+            }
+        } catch (Exception ignored) {
+        }
         NewsFeed feed = GSON.fromJson(json, NewsFeed.class);
         if (feed == null || feed.schemaVersion != 1) {
             throw new IllegalArgumentException("Unsupported news feed schema");

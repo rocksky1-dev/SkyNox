@@ -12,3 +12,8 @@ endif()
 add_subdirectory(preloader)
 add_subdirectory(libHttpClient/Build/libHttpClient.Android)
 add_subdirectory(worldtools)
+
+add_library(discord_partner_sdk SHARED discord_stub.c)
+set_target_properties(discord_partner_sdk PROPERTIES
+    LINK_OPTIONS "-Wl,-z,max-page-size=16384"
+)

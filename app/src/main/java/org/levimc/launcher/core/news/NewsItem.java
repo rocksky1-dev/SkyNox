@@ -7,6 +7,7 @@ public final class NewsItem {
     public String publishedAt;
     public String category;
     public String url;
+    public String imageUrl;
     public boolean important;
     public boolean notify = true;
 }
