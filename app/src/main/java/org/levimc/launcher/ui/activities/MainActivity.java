@@ -111,7 +111,7 @@ public class MainActivity extends BaseActivity {
         setupNavBar();
         setupManagersAndHandlers();
         if (!isInstanceShortcutIntent()) {
-            new GithubReleaseUpdater(this, "LiteLDev", "LeviLauncher-Android", permissionResultLauncher).checkUpdateOnLaunch();
+            new GithubReleaseUpdater(this, "rocksky1-dev", "SkyNox", permissionResultLauncher).checkUpdateOnLaunch();
         }
         showEulaIfNeeded();
         setupOnBackPressedCallback();
@@ -524,14 +524,14 @@ public class MainActivity extends BaseActivity {
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{gradStart, accent, gradEnd});
         launchBody.setCornerRadius(UiKit.dp(this, 14));
-        launchBody.setStroke(UiKit.dp(this, 1), Color.argb(160, 224, 242, 254));
+        launchBody.setStroke(Math.round(UiKit.dp(this, 1)), Color.argb(160, 224, 242, 254));
         GradientDrawable launchSheen = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.argb(90, 255, 255, 255), Color.TRANSPARENT});
         launchSheen.setCornerRadius(UiKit.dp(this, 13));
         android.graphics.drawable.LayerDrawable launchFill = new android.graphics.drawable.LayerDrawable(
                 new android.graphics.drawable.Drawable[]{launchBody, launchSheen});
-        launchFill.setLayerInset(1, UiKit.dp(this, 2), UiKit.dp(this, 1), UiKit.dp(this, 2), UiKit.dp(this, 18));
+        launchFill.setLayerInset(1, Math.round(UiKit.dp(this, 2)), Math.round(UiKit.dp(this, 1)), Math.round(UiKit.dp(this, 2)), Math.round(UiKit.dp(this, 18)));
         binding.homeLaunchGroup.setBackground(launchFill);
         binding.homeLaunchGroup.setElevation(UiKit.dp(this, 6));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
