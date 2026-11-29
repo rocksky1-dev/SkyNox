@@ -32,7 +32,7 @@
     <string name="about_title">☕ About</string>
     <string name="copyright">©2024–2026 SkyNox Client. All rights reserved.</string>
     <string name="font_license">This app uses the Misans font.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/SkyNox-Client-Android</string>
+    <string name="about_footer_github">Discord: https://discord.gg/FqwdxaAa8t</string>
     <string name="quick_actions_title">Quick Actions</string>
     <string name="content_mgmt_section_title">Content Management</string>
     <string name="misc_section_title">Miscellaneous</string>
@@ -884,14 +884,14 @@
     <string name="about_page_title">About</string>
     <string name="about_subtitle">SkyNox Client — A Modern Minecraft Bedrock Launcher</string>
     <string name="about_authors_title">👥 Authors &amp; Maintainers</string>
-    <string name="about_author_name">DreamGuXiang</string>
+    <string name="about_author_name">RockSky1</string>
     <string name="about_author_badge">Author</string>
-    <string name="about_author_role">SkyNox Client Authors</string>
+    <string name="about_author_role">Developer</string>
     <string name="about_afdian">Afdian</string>
     <string name="about_patreon">Patreon</string>
     <string name="about_source_title">Source Code &amp; Open Source</string>
     <string name="about_github_repo">GitHub · SkyNox Client</string>
-    <string name="about_github_org">LiteLDev</string>
+    <string name="about_github_org">SkyNox Team</string>
     <string name="about_license_note">See LICENSE in the repository for license details.</string>
     <string name="about_contribute_title">Contribute</string>
     <string name="about_contribute_desc">Contributions via Issues or Pull Requests are welcome to improve SkyNox Client.</string>

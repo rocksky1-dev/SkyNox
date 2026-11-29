@@ -10,7 +10,7 @@ public final class ThemePalette {
     private ThemePalette() {
     }
 
-    public static final int DEFAULT_ACCENT = 0xFF38BDF8;
+    public static final int DEFAULT_ACCENT = 0xFF8B5CF6;
 
     /** Windows THEME_GROUPS.preset, in display order. */
     public static final int[] PRESETS = {

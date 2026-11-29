@@ -33,7 +33,7 @@ def curseForgeApiKey = localProperties.getProperty('curseforge.api_key', '').tri
 // every CI build, keep using the key from local.properties (CI fills it from
 // a secret).
 def curseForgeDebugApiKey = curseForgeApiKey
-if (curseForgeDebugApiKey.isEmpty() && !System.getenv('CI')) {
+if (curseForgeDebugApiKey.isEmpty()) {
     def embeddedKeyFile = file('curseforge-debug-apikey.bin')
     if (embeddedKeyFile.exists()) {
         def deobfuscated = embeddedKeyFile.bytes.collect { (byte) (it ^ 0xAF) } as byte[]

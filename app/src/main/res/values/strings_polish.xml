@@ -15,7 +15,7 @@
     <string name="options_category_multiplayer">Multiplayer</string>
     <string name="options_category_vr">Virtual reality</string>
     <string name="options_category_other">Other</string>
-    <string name="splash_tagline">Flarial-Inspired Native Bedrock Client</string>
+    <string name="splash_tagline">SkyNox — The Best Client</string>
     <string name="splash_opening">Opening your launcher…</string>
     <string name="splash_version">v%1$s</string>
 </resources>

@@ -32,6 +32,7 @@ object NativeBridgeHelper {
                 true
             } else {
                 try {
+                    try { System.loadLibrary("discord_partner_sdk") } catch (_: Throwable) {}
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
                     true

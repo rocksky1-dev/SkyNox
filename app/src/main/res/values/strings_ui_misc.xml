@@ -2,15 +2,15 @@
 <resources>
     <!-- About -->
     <string name="misc_about_subtitle">SkyNox Client - A Modern Minecraft Bedrock Launcher</string>
-    <string name="misc_about_authors">Authors &amp; Maintainers</string>
-    <string name="misc_about_maintainer_role">SkyNox Client Maintainer</string>
+    <string name="misc_about_authors">Developers &amp; Helpers</string>
+    <string name="misc_about_maintainer_role">Helper</string>
     <string name="misc_about_thanks">Special Thanks</string>
     <string name="misc_about_thanks_desc">Special thanks to individuals and projects supporting SkyNox Client.</string>
     <string name="misc_about_rhymc">RhyMC</string>
     <string name="misc_about_website">Website</string>
     <string name="misc_about_sponsors">Supporters (Sponsors)</string>
     <string name="misc_about_sponsors_desc">Thanks to all sponsors and supporters for the project\'s development!</string>
-    <string name="misc_about_github_org">LiteLDev Organization</string>
+    <string name="misc_about_github_org">SkyNox Team</string>
     <string name="misc_about_license_name" translatable="false">Apache-2.0</string>
     <string name="misc_about_license_tip">SkyNox Client for Android is licensed under Apache-2.0. See LICENSE in the repository for the full text.</string>
     <string name="misc_about_contribute_desc">Contributions via Issues or Pull Requests are welcome to improve SkyNox Client.</string>

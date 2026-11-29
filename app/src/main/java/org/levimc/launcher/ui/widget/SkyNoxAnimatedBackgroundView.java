@@ -64,10 +64,10 @@ public class SkyNoxAnimatedBackgroundView extends View {
 
         Random rnd = new Random(20261129L);
         int[] palette = {
-                Color.rgb(56, 189, 248),   // Sky Blue
-                Color.rgb(125, 211, 252),  // Ice Blue
-                Color.rgb(14, 165, 233),   // Cyan Blue
-                Color.rgb(186, 230, 253)   // Frost Glow
+                Color.rgb(192, 38, 211),   // Sky Blue
+                Color.rgb(139, 92, 246),  // Ice Blue
+                Color.rgb(59, 130, 246),   // Cyan Blue
+                Color.rgb(56, 189, 248)   // Frost Glow
         };
         float density = context.getResources().getDisplayMetrics().density;
         for (int i = 0; i < PARTICLE_COUNT; i++) {
@@ -90,9 +90,9 @@ public class SkyNoxAnimatedBackgroundView extends View {
             scrimPaint.setShader(new LinearGradient(
                     0f, 0f, w, h,
                     new int[]{
-                            Color.argb(145, 5, 10, 22),
-                            Color.argb(120, 8, 20, 42),
-                            Color.argb(165, 6, 14, 30)
+                            Color.argb(145, 16, 6, 36),
+                            Color.argb(125, 24, 12, 58),
+                            Color.argb(165, 10, 22, 68)
                     },
                     new float[]{0f, 0.5f, 1f},
                     Shader.TileMode.CLAMP

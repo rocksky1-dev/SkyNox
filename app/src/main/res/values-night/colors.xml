@@ -1,57 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SkyNox Client Dark & Light Blue Gradient Palette (Flarial-Inspired) -->
-    <color name="primary">#38BDF8</color>
+    <!-- SkyNox Client Purple & Blue Gradient Palette -->
+    <color name="primary">#8B5CF6</color>
     <color name="on_primary">#FFFFFF</color>
 
-    <color name="secondary">#0EA5E9</color>
-    <color name="on_secondary">#04101D</color>
+    <color name="secondary">#3B82F6</color>
+    <color name="on_secondary">#FFFFFF</color>
 
-    <color name="primary_container">#0C2238</color>
-    <color name="on_primary_container">#7DD3FC</color>
+    <color name="primary_container">#1E103C</color>
+    <color name="on_primary_container">#DDD6FE</color>
 
-    <color name="tertiary">#7DD3FC</color>
+    <color name="tertiary">#38BDF8</color>
     <color name="on_tertiary">#04101D</color>
     <color name="external_mod_ad">#FFB74D</color>
 
     <color name="error">#F87171</color>
     <color name="on_error">#000000</color>
 
-    <color name="background">#070B14</color>
-    <color name="surface">#0D1526</color>
-    <color name="surface_variant">#131E36</color>
-    <color name="on_background">#F0F9FF</color>
-    <color name="on_surface">#F0F9FF</color>
-    <color name="on_surface_variant">#7DD3FC</color>
+    <color name="background">#0B0618</color>
+    <color name="surface">#130D2B</color>
+    <color name="surface_variant">#1B143D</color>
+    <color name="on_background">#F5F3FF</color>
+    <color name="on_surface">#F5F3FF</color>
+    <color name="on_surface_variant">#C4B5FD</color>
 
-    <color name="outline">#1E3252</color>
-    <color name="divider">#1B2D4B</color>
+    <color name="outline">#3B2B6E</color>
+    <color name="divider">#2E2359</color>
 
     <color name="white">#FFFFFF</color>
     <color name="scrim">#99000000</color>
 
-    <color name="glow_green">#38BDF8</color>
-    <color name="glow_cyan">#7DD3FC</color>
+    <color name="glow_green">#A855F7</color>
+    <color name="glow_cyan">#38BDF8</color>
 
-    <color name="abi_label_text">#F0F9FF</color>
-    <color name="accent_text">#38BDF8</color>
+    <color name="abi_label_text">#F5F3FF</color>
+    <color name="accent_text">#A78BFA</color>
 
-    <color name="text_primary">#F0F9FF</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="qa_icon_color">#F0F9FF</color>
-    <color name="ic_launcher_adaptive_back">#070B14</color>
+    <color name="text_primary">#F5F3FF</color>
+    <color name="text_secondary">#B8B2D8</color>
+    <color name="qa_icon_color">#F5F3FF</color>
+    <color name="ic_launcher_adaptive_back">#0B0618</color>
 
-    <color name="ui_chrome">#09101E</color>
-    <color name="ui_default">#AA162442</color>
+    <color name="ui_chrome">#110A26</color>
+    <color name="ui_default">#AA1C143D</color>
     <color name="ui_segment">@color/primary</color>
     <color name="ui_border">@color/outline</color>
-    <color name="ui_input">#111B30</color>
+    <color name="ui_input">#161033</color>
     <color name="ui_strip">@color/surface</color>
-    <color name="ui_muted">#94A3B8</color>
-    <color name="ui_heading">#38BDF8</color>
-    <color name="ui_card_surface">#7D0C172E</color>
-    <color name="ui_card_stroke">#707DD3FC</color>
-    <color name="ui_inner_card_stroke">#1E3A5F</color>
+    <color name="ui_muted">#B8B2D8</color>
+    <color name="ui_heading">#A78BFA</color>
+    <color name="ui_card_surface">#7D120C29</color>
+    <color name="ui_card_stroke">#70A855F7</color>
+    <color name="ui_inner_card_stroke">#443B82F6</color>
     <color name="ui_danger">#F87171</color>
     <color name="ui_danger_soft">#3A1D1F</color>
     <color name="ui_warning_soft">#33270F</color>

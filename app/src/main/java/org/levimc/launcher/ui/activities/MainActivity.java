@@ -518,8 +518,8 @@ public class MainActivity extends BaseActivity {
     private void styleHomeAccents() {
         int accent = UiKit.accent(this);
         int onAccent = ThemePalette.onAccent(accent);
-        int gradStart = ThemePalette.mix(accent, Color.WHITE, 0.30f);
-        int gradEnd = ThemePalette.shade(accent, 700);
+        int gradStart = 0xFFD946EF;
+        int gradEnd = 0xFF2563EB;
         GradientDrawable launchBody = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{gradStart, accent, gradEnd});
@@ -544,9 +544,9 @@ public class MainActivity extends BaseActivity {
         binding.homeLaunchMenuButton.setImageTintList(ColorStateList.valueOf(onAccent));
         binding.homeLaunchDivider.setBackgroundColor(onAccent);
 
-        int skyBlue = 0xFF38BDF8;
-        int iceBlue = 0xFF7DD3FC;
-        int oceanBlue = 0xFF0EA5E9;
+        int skyBlue = 0xFFA855F7;
+        int iceBlue = 0xFF3B82F6;
+        int oceanBlue = 0xFF38BDF8;
         UiKit.tintIconChip(binding.homeContentChip, binding.homeContentIcon, skyBlue);
         UiKit.tintIconChip(binding.homeDownloadChip, binding.homeDownloadIcon, skyBlue);
         UiKit.tintIconChip(binding.homeWorldsChip, binding.homeWorldsIcon, skyBlue);
