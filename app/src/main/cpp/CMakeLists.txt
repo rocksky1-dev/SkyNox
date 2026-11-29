@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(levi LANGUAGES CXX)
+project(levi LANGUAGES C CXX)
 
 set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
 set(BUILD_SHARED_LIBS ON CACHE BOOL "Build shared libraries" FORCE)
@@ -13,7 +13,7 @@ add_subdirectory(preloader)
 add_subdirectory(libHttpClient/Build/libHttpClient.Android)
 add_subdirectory(worldtools)
 
-add_library(discord_partner_sdk SHARED discord_stub.c)
+add_library(discord_partner_sdk SHARED discord_stub.cpp)
 set_target_properties(discord_partner_sdk PROPERTIES
     LINK_OPTIONS "-Wl,-z,max-page-size=16384"
 )
