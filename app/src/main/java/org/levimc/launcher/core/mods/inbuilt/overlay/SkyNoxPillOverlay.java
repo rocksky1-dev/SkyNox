@@ -169,6 +169,10 @@ public abstract class SkyNoxPillOverlay {
         try { windowManager.updateViewLayout(rootView, wmParams); } catch (Exception ignored) {}
     }
 
+    public void refreshAppearance() {
+        applyOpacity();
+    }
+
     public void applyOpacity() {
         if (rootView == null) return;
         int op = InbuiltModManager.getInstance(activity).getOverlayOpacity(modId);
