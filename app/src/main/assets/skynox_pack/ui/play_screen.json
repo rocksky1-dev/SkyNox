@@ -1,0 +1,7 @@
+{
+  "namespace": "play",
+  "play_screen_content": {
+    "$dialog_background_texture": "textures/ui/dialog_background_opaque",
+    "$tab_content_background": "textures/ui/dialog_background_hollow_3"
+  }
+}

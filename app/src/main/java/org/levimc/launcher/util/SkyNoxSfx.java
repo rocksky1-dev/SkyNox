@@ -51,6 +51,7 @@ public final class SkyNoxSfx {
     }
 
     public static void playModToggle(Context context, boolean enabled) {
+        if (context != null && !org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager.getInstance(context).isToggleSoundsEnabled()) return;
         init(context);
         if (soundPool != null) {
             int id = enabled ? modOnId : modOffId;

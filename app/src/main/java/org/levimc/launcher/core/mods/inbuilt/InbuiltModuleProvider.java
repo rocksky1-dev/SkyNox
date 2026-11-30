@@ -99,6 +99,169 @@ public final class InbuiltModuleProvider {
         mods.add(create(activity, manager, overlayManager, ModIds.HOTBAR_SLOT,
                 R.string.inbuilt_mod_hotbar_slot, R.string.inbuilt_mod_hotbar_slot_desc,
                 groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.KEYSTROKES,
+                R.string.inbuilt_mod_keystrokes, R.string.inbuilt_mod_keystrokes_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.FPS_BOOST,
+                R.string.inbuilt_mod_fps_boost, R.string.inbuilt_mod_fps_boost_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.FULLBRIGHT,
+                R.string.inbuilt_mod_fullbright, R.string.inbuilt_mod_fullbright_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.NO_VIEW_BOBBING,
+                R.string.inbuilt_mod_no_view_bobbing, R.string.inbuilt_mod_no_view_bobbing_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.SESSION_TIMER,
+                R.string.inbuilt_mod_session_timer, R.string.inbuilt_mod_session_timer_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.DEVICE_STATS,
+                R.string.inbuilt_mod_device_stats, R.string.inbuilt_mod_device_stats_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.MOTION_BLUR,
+                R.string.inbuilt_mod_motion_blur, R.string.inbuilt_mod_motion_blur_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.NO_HURT_CAM,
+                R.string.inbuilt_mod_no_hurt_cam, R.string.inbuilt_mod_no_hurt_cam_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.FREECAM,
+                R.string.inbuilt_mod_freecam, R.string.inbuilt_mod_freecam_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.MINIMAP,
+                R.string.inbuilt_mod_minimap, R.string.inbuilt_mod_minimap_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.COORDINATES_HUD,
+                R.string.inbuilt_mod_coordinates_hud, R.string.inbuilt_mod_coordinates_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CLOCK_HUD,
+                R.string.inbuilt_mod_clock_hud, R.string.inbuilt_mod_clock_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.STOPWATCH,
+                R.string.inbuilt_mod_stopwatch, R.string.inbuilt_mod_stopwatch_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.SPEED_HUD,
+                R.string.inbuilt_mod_speed_hud, R.string.inbuilt_mod_speed_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.FPS_GRAPH,
+                R.string.inbuilt_mod_fps_graph, R.string.inbuilt_mod_fps_graph_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.PING_DISPLAY,
+                R.string.inbuilt_mod_ping_display, R.string.inbuilt_mod_ping_display_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.RESOURCE_WARNINGS,
+                R.string.inbuilt_mod_resource_warnings, R.string.inbuilt_mod_resource_warnings_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_CROSSHAIR,
+                R.string.inbuilt_mod_custom_crosshair, R.string.inbuilt_mod_custom_crosshair_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.LOW_GRAPHICS,
+                R.string.inbuilt_mod_low_graphics, R.string.inbuilt_mod_low_graphics_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.PARTICLE_OPTIMIZER,
+                R.string.inbuilt_mod_particle_optimizer, R.string.inbuilt_mod_particle_optimizer_desc,
+                groupName));
+
+        mods.add(create(activity, manager, overlayManager, ModIds.ARMOR_HUD,
+                R.string.inbuilt_mod_armor_hud, R.string.inbuilt_mod_armor_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.SKYNOX_NAMETAG,
+                R.string.inbuilt_mod_skynox_nametag, R.string.inbuilt_mod_skynox_nametag_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.NAMETAG_SHADOW,
+                R.string.inbuilt_mod_nametag_shadow, R.string.inbuilt_mod_nametag_shadow_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_NAME_COLOR,
+                R.string.inbuilt_mod_custom_name_color, R.string.inbuilt_mod_custom_name_color_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.TARGET_HUD,
+                R.string.inbuilt_mod_target_hud, R.string.inbuilt_mod_target_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.COMBO_COUNTER,
+                R.string.inbuilt_mod_combo_counter, R.string.inbuilt_mod_combo_counter_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.HIT_ANIMATION,
+                R.string.inbuilt_mod_hit_animation, R.string.inbuilt_mod_hit_animation_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.TOTEM_COUNTER,
+                R.string.inbuilt_mod_totem_counter, R.string.inbuilt_mod_totem_counter_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.DIRECTION_HUD,
+                R.string.inbuilt_mod_direction_hud, R.string.inbuilt_mod_direction_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.BIOME_HUD,
+                R.string.inbuilt_mod_biome_hud, R.string.inbuilt_mod_biome_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.POTION_HUD,
+                R.string.inbuilt_mod_potion_hud, R.string.inbuilt_mod_potion_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.INVENTORY_HUD,
+                R.string.inbuilt_mod_inventory_hud, R.string.inbuilt_mod_inventory_hud_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.ITEM_COOLDOWN,
+                R.string.inbuilt_mod_item_cooldown, R.string.inbuilt_mod_item_cooldown_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.FRAME_TIME,
+                R.string.inbuilt_mod_frame_time, R.string.inbuilt_mod_frame_time_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.PERFORMANCE_MONITOR,
+                R.string.inbuilt_mod_performance_monitor, R.string.inbuilt_mod_performance_monitor_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.ANIMATION_OPTIMIZER,
+                R.string.inbuilt_mod_animation_optimizer, R.string.inbuilt_mod_animation_optimizer_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_PARTICLES,
+                R.string.inbuilt_mod_custom_particles, R.string.inbuilt_mod_custom_particles_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.HIT_COLOR,
+                R.string.inbuilt_mod_hit_color, R.string.inbuilt_mod_hit_color_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.BLOCK_OUTLINE,
+                R.string.inbuilt_mod_block_outline, R.string.inbuilt_mod_block_outline_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_SKY,
+                R.string.inbuilt_mod_custom_sky, R.string.inbuilt_mod_custom_sky_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_FOG,
+                R.string.inbuilt_mod_custom_fog, R.string.inbuilt_mod_custom_fog_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.TIME_CHANGER,
+                R.string.inbuilt_mod_time_changer, R.string.inbuilt_mod_time_changer_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.DAMAGE_INDICATOR,
+                R.string.inbuilt_mod_damage_indicator, R.string.inbuilt_mod_damage_indicator_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.HUD_EDITOR,
+                R.string.inbuilt_mod_hud_editor, R.string.inbuilt_mod_hud_editor_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.UI_SCALE,
+                R.string.inbuilt_mod_ui_scale, R.string.inbuilt_mod_ui_scale_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_THEME,
+                R.string.inbuilt_mod_custom_theme, R.string.inbuilt_mod_custom_theme_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.COLOR_PICKER,
+                R.string.inbuilt_mod_color_picker, R.string.inbuilt_mod_color_picker_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.BLUR_EFFECT,
+                R.string.inbuilt_mod_blur_effect, R.string.inbuilt_mod_blur_effect_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_NOTIFICATIONS,
+                R.string.inbuilt_mod_custom_notifications, R.string.inbuilt_mod_custom_notifications_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.MODULE_SEARCH,
+                R.string.inbuilt_mod_module_search, R.string.inbuilt_mod_module_search_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.PROFILE_MANAGER,
+                R.string.inbuilt_mod_profile_manager, R.string.inbuilt_mod_profile_manager_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.ARROW_COUNTER,
+                R.string.inbuilt_mod_arrow_counter, R.string.inbuilt_mod_arrow_counter_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.TOGGLE_SOUNDS,
+                R.string.inbuilt_mod_toggle_sounds, R.string.inbuilt_mod_toggle_sounds_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.RESET_LAYOUT,
+                R.string.inbuilt_mod_reset_layout, R.string.inbuilt_mod_reset_layout_desc,
+                groupName));
 
         return mods;
     }
@@ -122,7 +285,7 @@ public final class InbuiltModuleProvider {
                 GROUP_ID,
                 groupName,
                 (mod, enabled) -> setEnabled(manager, mod, enabled),
-                (mod, config, value) -> setConfig(manager, mod, config, value),
+                (mod, config, value) -> setConfig(activity, manager, mod, config, value),
                 ModIds.MORE_BUTTONS.equals(id) ? mod -> MoreButtonsEditor.show(activity) : null
         );
         result.setLocalConfigSchema(createLocalConfigSchema(activity, result));
@@ -131,7 +294,7 @@ public final class InbuiltModuleProvider {
 
     private static RuntimeConfigSchema createLocalConfigSchema(Context context, UnifiedMod mod) {
         String modId = mod.getId();
-        if (ModIds.CHICK_PET.equals(modId) || ModIds.MORE_BUTTONS.equals(modId) || ModIds.UNCAP_FPS.equals(modId)) return null;
+        if (ModIds.CHICK_PET.equals(modId) || ModIds.MORE_BUTTONS.equals(modId)) return null;
         boolean hotbar = ModIds.HOTBAR_SLOT.equals(modId);
         boolean gyro = ModIds.GYRO.equals(modId);
         boolean zoom = ModIds.ZOOM.equals(modId);
@@ -227,7 +390,7 @@ public final class InbuiltModuleProvider {
                                                               InbuiltModManager manager,
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
-        if (ModIds.MORE_BUTTONS.equals(modId) || ModIds.UNCAP_FPS.equals(modId)) return configs;
+        if (ModIds.MORE_BUTTONS.equals(modId) || ModIds.UNCAP_FPS.equals(modId) || ModIds.FPS_BOOST.equals(modId) || ModIds.FULLBRIGHT.equals(modId) || ModIds.NO_VIEW_BOBBING.equals(modId) || ModIds.MOTION_BLUR.equals(modId) || ModIds.NO_HURT_CAM.equals(modId) || ModIds.CUSTOM_CROSSHAIR.equals(modId) || ModIds.LOW_GRAPHICS.equals(modId) || ModIds.PARTICLE_OPTIMIZER.equals(modId)) return configs;
         if (ModIds.POJAV_CONTROLS.equals(modId)) {
             configs.add(activationKeybind(context, manager, modId));
             configs.add(config(CFG_EDIT_CONTROLS,
@@ -299,6 +462,102 @@ public final class InbuiltModuleProvider {
                         "100", "0", "100",
                         String.valueOf(manager.getOverlayOpacity(overlayKey)), enabledKey));
             }
+        }
+
+
+        if (ModIds.CUSTOM_CROSSHAIR.equals(modId)) {
+            configs.add(config("crosshair_style", "Crosshair Shape (0-11, 12 Styles)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "11",
+                    String.valueOf(manager.getModInt(modId, "crosshair_style", 0))));
+            configs.add(config("crosshair_centered", "Centered Crosshair",
+                    UnifiedMod.ConfigType.TOGGLE, "true", "", "",
+                    String.valueOf(manager.getModBool(modId, "crosshair_centered", true))));
+            configs.add(config("crosshair_size", "Crosshair Size (dp)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "18", "8", "48",
+                    String.valueOf(manager.getModInt(modId, "crosshair_size", 18))));
+            configs.add(config("crosshair_thickness", "Line Thickness (dp)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "2", "1", "8",
+                    String.valueOf(manager.getModInt(modId, "crosshair_thickness", 2))));
+            configs.add(config("crosshair_gap", "Center Gap (dp)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "3", "0", "16",
+                    String.valueOf(manager.getModInt(modId, "crosshair_gap", 3))));
+            configs.add(config("crosshair_color", "Color Preset (0=White,1=Purple,2=Cyan,3=Green,4=Red,5=Gold,6=Pink)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "6",
+                    String.valueOf(manager.getModInt(modId, "crosshair_color", 0))));
+            configs.add(config("crosshair_outline", "Dark Outline",
+                    UnifiedMod.ConfigType.TOGGLE, "true", "", "",
+                    String.valueOf(manager.getModBool(modId, "crosshair_outline", true))));
+        } else if (ModIds.ARMOR_HUD.equals(modId)) {
+            configs.add(config("armor_mode", "Display Mode (0=Bar Mode, 1=Percentage Mode)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "1",
+                    String.valueOf(manager.getModInt(modId, "armor_mode", 0))));
+        } else if (ModIds.POTION_HUD.equals(modId)) {
+            configs.add(config("potion_mode", "Potion Mode (0=Detailed, 1=Compact)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "1",
+                    String.valueOf(manager.getModInt(modId, "potion_mode", 0))));
+        } else if (ModIds.TARGET_HUD.equals(modId)) {
+            configs.add(config("target_style", "Target HUD Style (0=Card, 1=Compact)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "1",
+                    String.valueOf(manager.getModInt(modId, "target_style", 0))));
+        } else if (ModIds.CUSTOM_NAME_COLOR.equals(modId)) {
+            configs.add(config("name_color", "Name Color (0=Purple,1=Cyan,2=Green,3=Gold,4=Red,5=White)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "5",
+                    String.valueOf(manager.getModInt(modId, "name_color", 0))));
+        } else if (ModIds.UNCAP_FPS.equals(modId)) {
+            configs.add(config("gpu_perf_boost", "Force GPU / High CPU-GPU Mode (May be More Fps can heat your device)",
+                    UnifiedMod.ConfigType.TOGGLE, "true", "", "",
+                    String.valueOf(manager.getModBool(modId, "gpu_perf_boost", true))));
+        } else if (ModIds.CUSTOM_PARTICLES.equals(modId)) {
+            configs.add(config("particle_density", "Particle View Distance (%)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "150", "10", "200",
+                    String.valueOf(manager.getModInt(modId, "particle_density", 150))));
+        } else if (ModIds.CUSTOM_SKY.equals(modId)) {
+            configs.add(config("sky_stars", "Show Stars & Fancy Sky",
+                    UnifiedMod.ConfigType.TOGGLE, "true", "", "",
+                    String.valueOf(manager.getModBool(modId, "sky_stars", true))));
+            configs.add(config("sky_clouds", "Show Clouds",
+                    UnifiedMod.ConfigType.TOGGLE, "true", "", "",
+                    String.valueOf(manager.getModBool(modId, "sky_clouds", true))));
+        } else if (ModIds.CUSTOM_FOG.equals(modId)) {
+            configs.add(config("fog_distance", "Fog Distance (Chunks)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "12", "4", "32",
+                    String.valueOf(manager.getModInt(modId, "fog_distance", 12))));
+        } else if (ModIds.TIME_CHANGER.equals(modId)) {
+            configs.add(config("time_preset", "Visual Time (0=Day, 1=Sunset, 2=Night, 3=Midnight)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "3",
+                    String.valueOf(manager.getModInt(modId, "time_preset", 0))));
+        } else if (ModIds.HIT_COLOR.equals(modId)) {
+            configs.add(config("hit_color_preset", "Hit Tint (0=Red, 1=Purple, 2=Cyan, 3=Gold, 4=Green)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "4",
+                    String.valueOf(manager.getModInt(modId, "hit_color_preset", 0))));
+        } else if (ModIds.HIT_ANIMATION.equals(modId)) {
+            configs.add(config("hit_anim_style", "Swing Style (0=1.7 Block-Hit, 1=Smooth, 2=Spin)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "2",
+                    String.valueOf(manager.getModInt(modId, "hit_anim_style", 0))));
+            configs.add(config("hit_anim_speed", "Swing Speed (%)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "100", "50", "200",
+                    String.valueOf(manager.getModInt(modId, "hit_anim_speed", 100))));
+        } else if (ModIds.UI_SCALE.equals(modId)) {
+            configs.add(config("ui_scale_percent", "UI Text Scale (%)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "100", "85", "135",
+                    String.valueOf(new org.levimc.launcher.core.mods.inbuilt.overlay.ModMenuPreferences(context).textScale())));
+        } else if (ModIds.CUSTOM_THEME.equals(modId)) {
+            configs.add(config("theme_palette", "SkyNox Palette (0=SkyNox, 1=Ocean, 2=Sunset, 3=Emerald, 4=Mono)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "4",
+                    String.valueOf(new org.levimc.launcher.core.mods.inbuilt.overlay.ModMenuPreferences(context).palette())));
+        } else if (ModIds.BLUR_EFFECT.equals(modId)) {
+            configs.add(config("blur_dim_percent", "Backdrop Dim / Blur (%)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "30", "0", "60",
+                    String.valueOf(new org.levimc.launcher.core.mods.inbuilt.overlay.ModMenuPreferences(context).dim())));
+        } else if (ModIds.PROFILE_MANAGER.equals(modId)) {
+            configs.add(config("profile_preset", "Active Profile (0=Default, 1=PvP, 2=Survival)",
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", "2",
+                    String.valueOf(manager.getModInt(modId, "profile_preset", 0))));
+            configs.add(config("save_current_profile", "Save Current Layout to Active Profile",
+                    UnifiedMod.ConfigType.BUTTON, "", "", "", ""));
+        } else if (ModIds.RESET_LAYOUT.equals(modId)) {
+            configs.add(config("reset_now", "Reset All HUD Positions Now",
+                    UnifiedMod.ConfigType.BUTTON, "", "", "", ""));
         }
 
         if (ModIds.AUTO_SPRINT.equals(modId)) {
@@ -405,7 +664,7 @@ public final class InbuiltModuleProvider {
         }
     }
 
-    private static void setConfig(InbuiltModManager manager, UnifiedMod mod, UnifiedMod.ConfigEntry config,
+    private static void setConfig(Activity activity, InbuiltModManager manager, UnifiedMod mod, UnifiedMod.ConfigEntry config,
                                   String value) {
         if (ModIds.HOTBAR_SLOT.equals(mod.getId()) && setHotbarSlotConfig(manager, config.key, value)) return;
         switch (config.key) {
@@ -418,9 +677,11 @@ public final class InbuiltModuleProvider {
                 break;
             case CFG_OVERLAY_SIZE:
                 manager.setOverlayButtonSize(mod.getId(), parseInt(value, manager.getOverlayButtonSize(mod.getId())));
+                if (InbuiltOverlayManager.getInstance() != null) InbuiltOverlayManager.getInstance().refreshSkyNoxModAppearance(mod.getId());
                 break;
             case CFG_OVERLAY_OPACITY:
                 manager.setOverlayOpacity(mod.getId(), parseInt(value, manager.getOverlayOpacity(mod.getId())));
+                if (InbuiltOverlayManager.getInstance() != null) InbuiltOverlayManager.getInstance().refreshSkyNoxModAppearance(mod.getId());
                 break;
             case CFG_OVERLAY_LOCK:
                 manager.setOverlayLocked(mod.getId(), parseBoolean(value));
@@ -473,6 +734,37 @@ public final class InbuiltModuleProvider {
                 manager.setHotbarItemCountsEnabled(parseBoolean(value));
                 break;
             default:
+                if ("save_current_profile".equals(config.key)) {
+                    manager.saveProfile(manager.getActiveProfileName());
+                } else if ("reset_now".equals(config.key)) {
+                    manager.resetAllOverlayLayouts();
+                    InbuiltOverlayManager om = InbuiltOverlayManager.getInstance();
+                    if (om != null) om.reloadActiveProfile();
+                } else if ("ui_scale_percent".equals(config.key)) {
+                    new org.levimc.launcher.core.mods.inbuilt.overlay.ModMenuPreferences(activity)
+                            .put("text_scale", parseInt(value, 100));
+                } else if ("theme_palette".equals(config.key)) {
+                    new org.levimc.launcher.core.mods.inbuilt.overlay.ModMenuPreferences(activity)
+                            .setPalette(parseInt(value, 0));
+                } else if ("blur_dim_percent".equals(config.key)) {
+                    new org.levimc.launcher.core.mods.inbuilt.overlay.ModMenuPreferences(activity)
+                            .put("dim", parseInt(value, 30));
+                } else if ("profile_preset".equals(config.key)) {
+                    int idx = parseInt(value, 0);
+                    manager.setModInt(mod.getId(), config.key, idx);
+                    String[] names = {"Default", "PvP", "Survival"};
+                    manager.loadProfile(names[Math.max(0, Math.min(2, idx))]);
+                    InbuiltOverlayManager om = InbuiltOverlayManager.getInstance();
+                    if (om != null) om.reloadActiveProfile();
+                } else if (config.type == UnifiedMod.ConfigType.TOGGLE) {
+                    manager.setModBool(mod.getId(), config.key, parseBoolean(value));
+                } else if (config.type == UnifiedMod.ConfigType.SLIDER_INT) {
+                    manager.setModInt(mod.getId(), config.key, parseInt(value, 0));
+                }
+                InbuiltOverlayManager omRefresh = InbuiltOverlayManager.getInstance();
+                if (omRefresh != null) {
+                    omRefresh.refreshSkyNoxModAppearance(mod.getId());
+                }
                 break;
         }
     }

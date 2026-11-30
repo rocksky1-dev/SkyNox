@@ -37,6 +37,7 @@ import org.levimc.launcher.R;
 import org.levimc.launcher.core.mods.inbuilt.ExternalModuleProvider;
 import org.levimc.launcher.core.mods.inbuilt.InbuiltModuleProvider;
 import org.levimc.launcher.core.mods.inbuilt.UnifiedMod;
+import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
 import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -93,7 +94,7 @@ public class ModMenuOverlay {
     private TextView navModules, navSettings, navHudEditor;
     private ImageButton compactNavModules, compactNavSettings, compactNavHudEditor;
     private TextView filterAll, filterPvp, filterSurvival, filterOptimization, filterHud, filterVisuals, filterInterface, filterUtility;
-    private TextView moduleCountText, emptyStateText;
+    private TextView moduleCountText, emptyStateText, categoryPromoText;
     private TextView compactFilterSelector, compactModuleCount;
     private View settingsContainer;
     private View modulesContainer;
@@ -337,6 +338,7 @@ public class ModMenuOverlay {
         filterInterface = overlayView.findViewById(R.id.filter_interface);
         filterUtility = overlayView.findViewById(R.id.filter_utility);
         moduleCountText = overlayView.findViewById(R.id.module_count_text);
+        categoryPromoText = overlayView.findViewById(R.id.category_promo_text);
         settingsContainer = overlayView.findViewById(R.id.settings_container);
         modulesContainer = overlayView.findViewById(R.id.modules_container);
         emptyState = overlayView.findViewById(R.id.empty_state);
@@ -1008,6 +1010,10 @@ public class ModMenuOverlay {
         applyCompactModeLayout(compact);
         updateFilterBarVisibility();
         updateFilterButtons();
+        if (categoryPromoText != null) {
+            categoryPromoText.setText(getPromoStringRes(activeFilter));
+            categoryPromoText.setTextColor(theme.secondary);
+        }
         updateModuleCount();
     }
 
@@ -1117,49 +1123,129 @@ public class ModMenuOverlay {
         if (adapter != null) {
             adapter.updateMods(filteredMods, favoriteKeys);
         }
-        updateEmptyState();
-        updateModuleCount();
-    }
-
-    private boolean matchesActiveFilter(UnifiedMod mod) {
+         private boolean matchesActiveFilter(UnifiedMod mod) {
         String id = mod.getId();
         switch (activeFilter) {
             case PVP:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.CPS_DISPLAY.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ZOOM.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.AUTO_SPRINT.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.SNAPLOOK.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CAMERA_PERSPECTIVE.equals(id);
+                return ModIds.CPS_DISPLAY.equals(id)
+                        || ModIds.ARMOR_HUD.equals(id)
+                        || ModIds.SKYNOX_NAMETAG.equals(id)
+                        || ModIds.NAMETAG_SHADOW.equals(id)
+                        || ModIds.CUSTOM_NAME_COLOR.equals(id)
+                        || ModIds.CUSTOM_CROSSHAIR.equals(id)
+                        || ModIds.ZOOM.equals(id)
+                        || ModIds.TARGET_HUD.equals(id)
+                        || ModIds.COMBO_COUNTER.equals(id)
+                        || ModIds.HIT_ANIMATION.equals(id)
+                        || ModIds.TOTEM_COUNTER.equals(id)
+                        || ModIds.PING_DISPLAY.equals(id)
+                        || ModIds.AUTO_SPRINT.equals(id)
+                        || ModIds.SNAPLOOK.equals(id)
+                        || ModIds.KEYSTROKES.equals(id)
+                        || ModIds.NO_HURT_CAM.equals(id);
             case SURVIVAL:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.AUTO_SPRINT.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.QUICK_DROP.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CAMERA_PERSPECTIVE.equals(id);
+                return ModIds.COORDINATES_HUD.equals(id)
+                        || ModIds.DIRECTION_HUD.equals(id)
+                        || ModIds.BIOME_HUD.equals(id)
+                        || ModIds.CLOCK_HUD.equals(id)
+                        || ModIds.POTION_HUD.equals(id)
+                        || ModIds.INVENTORY_HUD.equals(id)
+                        || ModIds.ITEM_COOLDOWN.equals(id)
+                        || ModIds.SPEED_HUD.equals(id)
+                        || ModIds.DEVICE_STATS.equals(id)
+                        || ModIds.FULLBRIGHT.equals(id)
+                        || ModIds.QUICK_DROP.equals(id);
             case OPTIMIZATION:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.UNCAP_FPS.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.FPS_DISPLAY.equals(id);
+                return ModIds.UNCAP_FPS.equals(id)
+                        || ModIds.FPS_DISPLAY.equals(id)
+                        || ModIds.FPS_GRAPH.equals(id)
+                        || ModIds.FRAME_TIME.equals(id)
+                        || ModIds.PERFORMANCE_MONITOR.equals(id)
+                        || ModIds.LOW_GRAPHICS.equals(id)
+                        || ModIds.PARTICLE_OPTIMIZER.equals(id)
+                        || ModIds.ANIMATION_OPTIMIZER.equals(id)
+                        || ModIds.FPS_BOOST.equals(id)
+                        || ModIds.RESOURCE_WARNINGS.equals(id);
             case HUD:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.FPS_DISPLAY.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CPS_DISPLAY.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.HOTBAR_SLOT.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.TOGGLE_HUD.equals(id);
+                return ModIds.FPS_DISPLAY.equals(id)
+                        || ModIds.CPS_DISPLAY.equals(id)
+                        || ModIds.KEYSTROKES.equals(id)
+                        || ModIds.COORDINATES_HUD.equals(id)
+                        || ModIds.ARMOR_HUD.equals(id)
+                        || ModIds.POTION_HUD.equals(id)
+                        || ModIds.PING_DISPLAY.equals(id)
+                        || ModIds.SPEED_HUD.equals(id)
+                        || ModIds.DIRECTION_HUD.equals(id)
+                        || ModIds.CLOCK_HUD.equals(id)
+                        || ModIds.BIOME_HUD.equals(id)
+                        || ModIds.TARGET_HUD.equals(id)
+                        || ModIds.HOTBAR_SLOT.equals(id)
+                        || ModIds.TOGGLE_HUD.equals(id);
             case VISUALS:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.ZOOM.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.SNAPLOOK.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CAMERA_PERSPECTIVE.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CHICK_PET.equals(id);
+                return ModIds.CUSTOM_CROSSHAIR.equals(id)
+                        || ModIds.ZOOM.equals(id)
+                        || ModIds.CUSTOM_PARTICLES.equals(id)
+                        || ModIds.HIT_COLOR.equals(id)
+                        || ModIds.BLOCK_OUTLINE.equals(id)
+                        || ModIds.CUSTOM_SKY.equals(id)
+                        || ModIds.CUSTOM_FOG.equals(id)
+                        || ModIds.TIME_CHANGER.equals(id)
+                        || ModIds.DAMAGE_INDICATOR.equals(id)
+                        || ModIds.HIT_ANIMATION.equals(id)
+                        || ModIds.MOTION_BLUR.equals(id)
+                        || ModIds.FULLBRIGHT.equals(id)
+                        || ModIds.NO_VIEW_BOBBING.equals(id)
+                        || ModIds.NO_HURT_CAM.equals(id)
+                        || ModIds.FREECAM.equals(id)
+                        || ModIds.CHICK_PET.equals(id);
             case INTERFACE:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.TOGGLE_HUD.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.VIRTUAL_CURSOR.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.POJAV_CONTROLS.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.MORE_BUTTONS.equals(id);
+                return ModIds.HUD_EDITOR.equals(id)
+                        || ModIds.UI_SCALE.equals(id)
+                        || ModIds.CUSTOM_THEME.equals(id)
+                        || ModIds.COLOR_PICKER.equals(id)
+                        || ModIds.BLUR_EFFECT.equals(id)
+                        || ModIds.CUSTOM_NOTIFICATIONS.equals(id)
+                        || ModIds.MODULE_SEARCH.equals(id)
+                        || ModIds.PROFILE_MANAGER.equals(id)
+                        || ModIds.TOGGLE_HUD.equals(id)
+                        || ModIds.VIRTUAL_CURSOR.equals(id)
+                        || ModIds.POJAV_CONTROLS.equals(id)
+                        || ModIds.MORE_BUTTONS.equals(id);
             case UTILITY:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.QUICK_DROP.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.GYRO.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.HOTBAR_SLOT.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.MORE_BUTTONS.equals(id)
+                return ModIds.TOTEM_COUNTER.equals(id)
+                        || ModIds.ARROW_COUNTER.equals(id)
+                        || ModIds.ITEM_COOLDOWN.equals(id)
+                        || ModIds.INVENTORY_HUD.equals(id)
+                        || ModIds.DEVICE_STATS.equals(id)
+                        || ModIds.TOGGLE_SOUNDS.equals(id)
+                        || ModIds.RESET_LAYOUT.equals(id)
+                        || ModIds.PROFILE_MANAGER.equals(id)
+                        || ModIds.QUICK_DROP.equals(id)
+                        || ModIds.GYRO.equals(id)
+                        || ModIds.STOPWATCH.equals(id)
+                        || ModIds.SESSION_TIMER.equals(id)
                         || mod.getSource() == UnifiedMod.Source.EXTERNAL;
             case ALL:
             default:
+                return true;
+        }
+    }
+
+    private int getPromoStringRes(ModuleFilter filter) {
+        switch (filter) {
+            case PVP: return R.string.promo_cat_pvp;
+            case SURVIVAL: return R.string.promo_cat_survival;
+            case OPTIMIZATION: return R.string.promo_cat_optimization;
+            case HUD: return R.string.promo_cat_hud;
+            case VISUALS: return R.string.promo_cat_visuals;
+            case INTERFACE: return R.string.promo_cat_interface;
+            case UTILITY: return R.string.promo_cat_utility;
+            case ALL:
+            default: return R.string.promo_cat_all;
+        }
+    }
+
+    default:
                 return true;
         }
     }

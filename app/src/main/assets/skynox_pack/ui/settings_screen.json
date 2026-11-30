@@ -1,0 +1,7 @@
+{
+  "namespace": "settings",
+  "settings_screen_content": {
+    "$dialog_background_texture": "textures/ui/dialog_background_opaque",
+    "$section_background": "textures/ui/dialog_background_hollow_3"
+  }
+}

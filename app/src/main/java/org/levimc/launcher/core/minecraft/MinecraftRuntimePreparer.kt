@@ -139,6 +139,7 @@ object MinecraftRuntimePreparer {
 
         try {
             org.levimc.launcher.core.mods.inbuilt.nativemod.InbuiltModsNative.loadLibrary()
+            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative.initHooks()
             org.levimc.launcher.core.mods.inbuilt.nativemod.GyroMod.nativePreResolve()
         } catch (_: Throwable) {}
 
@@ -165,6 +166,7 @@ object MinecraftRuntimePreparer {
             if (bundledPackCount > 0) {
                 listener.onLog("Prepared $bundledPackCount bundled native-mod pack(s)")
             }
+            SkyNoxPackInstaller.sync(context, internalGameData, externalGameData)
             trace.mark("Bundled native-mod packs synchronized", bundledPackCount.toString())
         } catch (error: Exception) {
             trace.error("Bundled native-mod pack synchronization failed", error.message ?: error.javaClass.simpleName)

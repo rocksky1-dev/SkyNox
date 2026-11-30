@@ -396,4 +396,145 @@ public class InbuiltModManager {
         prefs.edit().putBoolean(KEY_HOTBAR_SLOT_ENABLED_PREFIX + slot, enabled).apply();
     }
 
+
+    // --- SkyNox Generic Per-Module Configs, Profiles, Reset Layout & Toggle Sounds ---
+    public int getModInt(String modId, String key, int defValue) {
+        return prefs.getInt("skynox_cfg_int_" + modId + "_" + key, defValue);
+    }
+
+    public void setModInt(String modId, String key, int value) {
+        prefs.edit().putInt("skynox_cfg_int_" + modId + "_" + key, value).apply();
+    }
+
+    public boolean getModBool(String modId, String key, boolean defValue) {
+        return prefs.getBoolean("skynox_cfg_bool_" + modId + "_" + key, defValue);
+    }
+
+    public void setModBool(String modId, String key, boolean value) {
+        prefs.edit().putBoolean("skynox_cfg_bool_" + modId + "_" + key, value).apply();
+    }
+
+    public String getModString(String modId, String key, String defValue) {
+        return prefs.getString("skynox_cfg_str_" + modId + "_" + key, defValue);
+    }
+
+    public void setModString(String modId, String key, String value) {
+        prefs.edit().putString("skynox_cfg_str_" + modId + "_" + key, value).apply();
+    }
+
+    public boolean isToggleSoundsEnabled() {
+        return prefs.getBoolean("skynox_toggle_sounds_enabled", true);
+    }
+
+    public void setToggleSoundsEnabled(boolean enabled) {
+        prefs.edit().putBoolean("skynox_toggle_sounds_enabled", enabled).apply();
+    }
+
+    public void resetAllOverlayLayouts() {
+        SharedPreferences.Editor editor = prefs.edit();
+        for (String k : prefs.getAll().keySet()) {
+            if (k.startsWith(KEY_OVERLAY_POSITION_X_PREFIX)
+                    || k.startsWith(KEY_OVERLAY_POSITION_Y_PREFIX)
+                    || k.startsWith(KEY_OVERLAY_LOCK_PREFIX)) {
+                editor.remove(k);
+            }
+        }
+        editor.apply();
+        overlayVisibilityRevision.incrementAndGet();
+    }
+
+    public String getActiveProfileName() {
+        return prefs.getString("skynox_active_profile", "Default");
+    }
+
+    public java.util.List<String> getProfileNames() {
+        java.util.List<String> list = new java.util.ArrayList<>();
+        list.add("Default");
+        list.add("PvP");
+        list.add("Survival");
+        String custom = prefs.getString("skynox_custom_profiles", "");
+        if (!custom.isEmpty()) {
+            for (String item : custom.split(",")) {
+                String trimmed = item.trim();
+                if (!trimmed.isEmpty() && !list.contains(trimmed)) list.add(trimmed);
+            }
+        }
+        return list;
+    }
+
+    public void saveProfile(String profileName) {
+        if (profileName == null || profileName.trim().isEmpty()) return;
+        String name = profileName.trim();
+        org.json.JSONObject snapshot = new org.json.JSONObject();
+        try {
+            for (java.util.Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+                String k = entry.getKey();
+                if (k.startsWith(KEY_INBUILT_MOD_ENABLED_PREFIX)
+                        || k.startsWith(KEY_OVERLAY_POSITION_X_PREFIX)
+                        || k.startsWith(KEY_OVERLAY_POSITION_Y_PREFIX)
+                        || k.startsWith(KEY_OVERLAY_BUTTON_SIZE_PREFIX)
+                        || k.startsWith(KEY_OVERLAY_OPACITY_PREFIX)
+                        || k.startsWith("skynox_cfg_")) {
+                    snapshot.put(k, entry.getValue());
+                }
+            }
+        } catch (org.json.JSONException ignored) {}
+        String custom = prefs.getString("skynox_custom_profiles", "");
+        if (!"Default".equals(name) && !"PvP".equals(name) && !"Survival".equals(name)) {
+            java.util.List<String> names = getProfileNames();
+            if (!names.contains(name)) {
+                custom = custom.isEmpty() ? name : (custom + "," + name);
+            }
+        }
+        prefs.edit()
+                .putString("skynox_profile_data_" + name, snapshot.toString())
+                .putString("skynox_active_profile", name)
+                .putString("skynox_custom_profiles", custom)
+                .apply();
+    }
+
+    public boolean loadProfile(String profileName) {
+        if (profileName == null || profileName.trim().isEmpty()) return false;
+        String name = profileName.trim();
+        String raw = prefs.getString("skynox_profile_data_" + name, null);
+        if (raw == null) {
+            // Built-in preset defaults if not yet customized
+            SharedPreferences.Editor ed = prefs.edit().putString("skynox_active_profile", name);
+            if ("PvP".equals(name)) {
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.CPS_DISPLAY, true);
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.FPS_DISPLAY, true);
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.CUSTOM_CROSSHAIR, true);
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.KEYSTROKES, true);
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.PING_DISPLAY, true);
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.AUTO_SPRINT, true);
+            } else if ("Survival".equals(name)) {
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.COORDINATES_HUD, true);
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.CLOCK_HUD, true);
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.FPS_DISPLAY, true);
+            }
+            ed.apply();
+            overlayVisibilityRevision.incrementAndGet();
+            return true;
+        }
+        try {
+            org.json.JSONObject snapshot = new org.json.JSONObject(raw);
+            SharedPreferences.Editor ed = prefs.edit();
+            java.util.Iterator<String> keys = snapshot.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                Object val = snapshot.get(k);
+                if (val instanceof Boolean) ed.putBoolean(k, (Boolean) val);
+                else if (val instanceof Integer) ed.putInt(k, (Integer) val);
+                else if (val instanceof Long) ed.putInt(k, ((Long) val).intValue());
+                else if (val instanceof String) ed.putString(k, (String) val);
+            }
+            ed.putString("skynox_active_profile", name);
+            ed.apply();
+            overlayVisibilityRevision.incrementAndGet();
+            return true;
+        } catch (org.json.JSONException ignored) {
+            return false;
+        }
+    }
+
 }

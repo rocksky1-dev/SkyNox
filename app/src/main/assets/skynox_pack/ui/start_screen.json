@@ -1,0 +1,48 @@
+{
+  "namespace": "start",
+  "skynox_logo_float_up": {
+    "anim_type": "offset",
+    "easing": "in_out_sine",
+    "duration": 2.4,
+    "from": [0, 0],
+    "to": [0, -4],
+    "next": "@start.skynox_logo_float_down"
+  },
+  "skynox_logo_float_down": {
+    "anim_type": "offset",
+    "easing": "in_out_sine",
+    "duration": 2.4,
+    "from": [0, -4],
+    "to": [0, 0],
+    "next": "@start.skynox_logo_float_up"
+  },
+  "title_panel/title_image": {
+    "texture": "textures/ui/title",
+    "size": [245, 76],
+    "offset": "@start.skynox_logo_float_up"
+  },
+  "play_button@common_buttons.light_text_button": {
+    "$default_button_texture": "textures/ui/skynox_play_default",
+    "$hover_button_texture": "textures/ui/skynox_play_hover",
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed",
+    "$button_text": "menu.play",
+    "$default_text_color": [1.0, 1.0, 1.0],
+    "$hover_text_color": [1.0, 1.0, 1.0],
+    "$pressed_text_color": [0.85, 0.95, 1.0]
+  },
+  "settings_button@common_buttons.light_text_button": {
+    "$default_button_texture": "textures/ui/button_borderless_light",
+    "$hover_button_texture": "textures/ui/button_borderless_lighthover",
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed"
+  },
+  "realms_button@common_buttons.light_text_button": {
+    "$default_button_texture": "textures/ui/button_borderless_light",
+    "$hover_button_texture": "textures/ui/button_borderless_lighthover",
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed"
+  },
+  "store_button@common_buttons.light_text_button": {
+    "$default_button_texture": "textures/ui/button_borderless_light",
+    "$hover_button_texture": "textures/ui/button_borderless_lighthover",
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed"
+  }
+}

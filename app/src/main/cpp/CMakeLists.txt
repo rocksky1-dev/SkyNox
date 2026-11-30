@@ -17,3 +17,9 @@ add_library(discord_partner_sdk SHARED discord_stub.cpp)
 set_target_properties(discord_partner_sdk PROPERTIES
     LINK_OPTIONS "-Wl,-z,max-page-size=16384"
 )
+
+add_library(skynoxmods SHARED skynox_mods.cpp)
+target_link_libraries(skynoxmods PRIVATE EGL GLESv2 log dl)
+set_target_properties(skynoxmods PROPERTIES
+    LINK_OPTIONS "-Wl,-z,max-page-size=16384"
+)

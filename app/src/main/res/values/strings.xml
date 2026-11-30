@@ -1119,7 +1119,7 @@
     <string name="screenshot_saved">Screenshot saved</string>
     <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/SkyNox Client/Backups.</string>
     <string name="inbuilt_mod_uncap_fps">Uncap FPS</string>
-    <string name="inbuilt_mod_uncap_fps_desc">Removes 60 FPS cap &amp; VSync for max refresh rate</string>
+    <string name="inbuilt_mod_uncap_fps_desc">Forces GPU / High-Perf mode &amp; uncapped FPS. May be More Fps can heat your device</string>
     <string name="inbuilt_mod_motion_blur">Motion Blur</string>
     <string name="inbuilt_mod_motion_blur_desc">Smooth camera motion blur for all devices (1.26.60+)</string>
     <string name="inbuilt_mod_armor_hud">Armor HUD</string>

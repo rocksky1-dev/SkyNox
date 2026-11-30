@@ -56,6 +56,7 @@
                                 <TextView android:id="@+id/filter_utility" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="4dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:gravity="center" android:text="@string/cat_utility" android:textSize="11sp" android:clickable="true" android:focusable="true" android:includeFontPadding="false" />
                             </LinearLayout>
                         </HorizontalScrollView>
+                        <TextView android:id="@+id/category_promo_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="6dp" android:paddingEnd="8dp" android:text="@string/promo_cat_all" android:textSize="9sp" android:includeFontPadding="false" />
                         <TextView android:id="@+id/module_count_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="6dp" android:textSize="9sp" android:includeFontPadding="false" />
                     </LinearLayout>
                     <LinearLayout android:id="@+id/compact_filter_bar" android:layout_width="match_parent" android:layout_height="42dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone" android:paddingStart="10dp" android:paddingEnd="10dp">
