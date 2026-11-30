@@ -1226,12 +1226,7 @@ public class ModMenuOverlay {
                         || ModIds.SESSION_TIMER.equals(id)
                         || mod.getSource() == UnifiedMod.Source.EXTERNAL;
             case ALL:
-            default:
-                return true;
-        }
-    }
-
-    private int getPromoStringRes(ModuleFilter filter) {
+            private int getPromoStringRes(ModuleFilter filter) {
         switch (filter) {
             case PVP: return R.string.promo_cat_pvp;
             case SURVIVAL: return R.string.promo_cat_survival;
