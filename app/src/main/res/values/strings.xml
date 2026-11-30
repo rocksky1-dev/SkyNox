@@ -1,13 +1,6 @@
-<!-- NOTE: Keep this file aligned with the English default (values/strings.xml):
-     same resource keys and order, comments, sections, XML structure, and formatting
-     (including indentation, spaces, and blank lines).
-
-     Translations must remain grammatically and linguistically correct for the target
-     language. Locale-specific plural forms may differ when required by the language.
-     Do not change placeholders or resource attributes. -->
-
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <!-- Common -->
+    
     <string name="app_name">SkyNox Client</string>
     <string name="minecraft">Minecraft</string>
     <string name="launch">Launch</string>
@@ -17,7 +10,7 @@
     <string name="bedrock_edition">Bedrock Edition</string>
     <string name="current_instance">Current Instance</string>
 
-    <!-- Mods -->
+    
     <string name="mods_title">Mods (%d)</string>
     <string name="mods_section_title">Mods</string>
     <string name="external_mods_label">External Mods</string>
@@ -28,7 +21,7 @@
     <string name="drag_to_reorder">Drag to reorder</string>
     <string name="mod_reordered">Mod order updated</string>
 
-    <!-- About -->
+    
     <string name="about_title">☕ About</string>
     <string name="copyright">©2024–2026 SkyNox Client. All rights reserved.</string>
     <string name="font_license">This app uses the Misans font.</string>
@@ -42,7 +35,7 @@
     <string name="ms_add_account">Add Account</string>
     <string name="ms_add_account_subtitle">Sign in with Microsoft</string>
 
-    <!-- Dialogs -->
+    
     <string name="content_detected_title">Content Detected</string>
     <string name="content_detected_message">Do you want to launch the game now?\n\nFile: %s</string>
     <string name="launch_now">Launch Now</string>
@@ -66,11 +59,11 @@
     <string name="installed_packages">Installed Packages</string>
     <string name="local_custom">Local Custom</string>
 
-    <!-- Permissions -->
+    
     <string name="grant_permission">Grant</string>
     <string name="cancel">Cancel</string>
 
-    <!-- Feedback -->
+    
     <string name="files_processed">Successfully processed %d mod files</string>
     <string name="user_cancelled">Import cancelled by user</string>
 
@@ -172,21 +165,21 @@
     <string name="repair_preparing">Preparing…</string>
     <string name="repair_processing">Extracting libraries…</string>
     <string name="repair_finalizing">Finalizing repair…</string>
-    <!-- Theme -->
+    
     <string name="theme_title">Theme Mode</string>
     <string name="theme_follow_system">Follow System</string>
     <string name="theme_light">Light Mode</string>
     <string name="theme_dark">Dark Mode</string>
 
     <string name="error_no_browser">No browser available</string>
-    <!-- License & Security -->
+    
     <string name="eula_title">SkyNox Client License Agreement</string>
     <string name="eula_message"><b>Welcome to SkyNox Client</b>\n\nBy using this software you agree to:\n\n• This is an <b>unofficial</b> Minecraft launcher\n• You must own a <b>licensed</b> copy of Minecraft\n• Any form of piracy or cheating is prohibited\n• Mods/resource packs are used at your own risk\n• Not affiliated with Mojang/Microsoft\n\nContinued use constitutes agreement</string>
     <string name="eula_agree">Accept</string>
     <string name="eula_exit">Decline</string>
 
     <string name="allow_unknown_sources">Please allow installation from unknown sources before proceeding</string>
-    <!-- Version Management -->
+    
     <string name="dialog_title_delete_version">Delete Version</string>
     <string name="dialog_message_delete_version">Are you sure to delete this custom version? This action cannot be undone.</string>
     <string name="dialog_positive_delete">Delete</string>
@@ -209,7 +202,7 @@
     <string name="version_isolation">Version Isolation</string>
     <string name="launch_vertically">Launch Vertically</string>
     <string name="launch_vertically_desc">Force the game to launch in portrait mode</string>
-    <!-- Instance Management -->
+    
     <string name="instance_settings_title">Instance Settings</string>
     <string name="instance_tab_general">General</string>
     <string name="instance_tab_launch_options">Launch Options</string>
@@ -267,9 +260,9 @@
     <string name="instance_restore_failed_title">Restore Failed</string>
     <string name="instance_restore_failed_message">Could not restore backup:\n%1$s</string>
 
-    <!-- Language Setting -->
-    <!-- Keep English at the top (default language). -->
-    <!-- Sort all other languages alphabetically by their display name. -->
+    
+    
+    
     <string name="language">Language</string>
     <string name="english">English</string>
     <string name="chinese">简体中文 (Chinese)</string>
@@ -283,7 +276,7 @@
     <string name="turkish">Türkçe (Turkish)</string>
     <string name="vietnamese">Tiếng Việt (Vietnamese)</string>
 
-    <!-- Version Rename -->
+    
     <string name="rename_version_title">Rename Version</string>
     <string name="rename_version_message">Enter a new name for this version:</string>
     <string name="new_version_name">New version name</string>
@@ -292,7 +285,7 @@
     <string name="rename_failed">Rename failed: %1$s</string>
     <string name="cannot_rename_installed">Cannot rename installed versions</string>
 
-    <!-- Content Management -->
+    
     <string name="content_management">Content Management</string>
     <string name="worlds_title">Worlds</string>
     <string name="resource_packs_title">Resource Packs</string>
@@ -324,7 +317,7 @@
     <string name="import_failed">Import failed</string>
     <string name="import_addon_success">Addon imported: %1$d resource pack(s), %2$d behavior pack(s)</string>
 
-    <!-- World Management -->
+    
     <string name="world_size">Size: %s</string>
     <string name="world_last_played">Last played: %s</string>
     <string name="import_world">Import World</string>
@@ -336,7 +329,7 @@
     <string name="delete">Delete</string>
     <string name="delete_pack">Delete</string>
 
-    <!-- Resource Pack Management -->
+    
     <string name="import_resource_pack">Import Resource Pack</string>
     <string name="import_behavior_pack">Import Behavior Pack</string>
     <string name="import_skin_pack">Import Skin Pack</string>
@@ -344,7 +337,7 @@
     <string name="delete_skin_pack">Delete Skin Pack</string>
     <string name="delete_behavior_pack">Delete Behavior Pack</string>
 
-    <!-- Content Operations -->
+    
     <string name="confirm_delete_world">Are you sure you want to delete this world? This action cannot be undone.</string>
     <string name="confirm_delete_resource_pack">Are you sure you want to delete this resource pack? This action cannot be undone.</string>
     <string name="confirm_delete_behavior_pack">Are you sure you want to delete this behavior pack? This action cannot be undone.</string>
@@ -359,7 +352,7 @@
     <string name="deleting_screenshot">Deleting screenshot…</string>
     <string name="deleting_server">Deleting server…</string>
 
-    <!-- World Editor -->
+    
     <string name="edit_world">Edit World</string>
     <string name="edit">Edit</string>
     <string name="save">Save</string>
@@ -375,7 +368,7 @@
     <string name="discard_changes_message">You have unsaved changes. Do you want to discard them?</string>
     <string name="discard">Discard</string>
 
-    <!-- Custom Flat World -->
+    
     <string name="custom_flat_world">Custom Flat World</string>
     <string name="world_name">World Name</string>
     <string name="enter_world_name">Enter world name</string>
@@ -403,7 +396,7 @@
         <item quantity="other">%1$d layers • bottom → top</item>
     </plurals>
 
-    <!-- Play Store Validation -->
+    
     <string name="minecraft_playstore_required_title">Play Store Version Required</string>
     <string name="minecraft_playstore_required_message">This launcher works only with the official Minecraft app from the Google Play Store. Please install the Play Store version to continue.</string>
     <string name="buy_minecraft">Get Minecraft</string>
@@ -454,7 +447,7 @@
     <string name="external_mods_installed_button">Installed</string>
     <string name="external_mods_incompatible">Incompatible</string>
 
-    <!-- Mod Detail -->
+    
     <string name="mod_detail_title">Mod Details</string>
     <string name="delete_mod">Uninstall Mod</string>
     <string name="error_loading_mod">Error loading mod details</string>
@@ -500,7 +493,7 @@
     <string name="mod_config_error_maximum">%1$s must be at most %2$s</string>
     <string name="mod_config_error_boolean">%1$s must be on or off</string>
     <string name="mod_config_error_string">%1$s must be text</string>
-    <!-- Mod Configuration -->
+    
     <plurals name="mod_config_files_count">
         <item quantity="one">%d editable config</item>
         <item quantity="other">%d editable configs</item>
@@ -514,11 +507,11 @@
         <item quantity="other">%d items</item>
     </plurals>
 
-    <!-- Game Version Select Dialog -->
+    
     <string name="game_version_select_title">Select Game Version</string>
     <string name="back">Back</string>
 
-    <!-- Splash -->
+    
     <string name="splash_logo_desc">Leaf logo</string>
     <string name="minecraft_loading_title">Starting Minecraft</string>
     <string name="minecraft_loading_subtitle">Preparing game files and enabled mods</string>
@@ -532,7 +525,7 @@
     <string name="launcher_restart_subtitle">Just a moment while we bring you back</string>
     <string name="launcher_restart_status">Almost there…</string>
 
-    <!-- Accounts & Microsoft Login -->
+    
     <string name="accounts_title">Accounts</string>
     <string name="microsoft_accounts">Microsoft Accounts</string>
     <string name="manage_accounts">Manage accounts</string>
@@ -598,10 +591,10 @@
     <string name="ms_feature_disabled_desc">Please enable \'Sign in to Minecraft with SkyNox Client\' in Settings to manage Microsoft accounts.</string>
     <string name="ms_activated">Activated</string>
 
-    <!-- Popup labels -->
+    
     <string name="label_current_account">Current Account</string>
     <string name="label_other_accounts">Other Accounts</string>
-    <!-- Crash & Diagnostics -->
+    
     <string name="crash_title">Application crashed</string>
     <string name="crash_upload">Crash report upload</string>
     <string name="discord_rich_presence">Discord Rich Presence</string>
@@ -630,7 +623,7 @@
 
     <string name="logcat_live">Logcat: <b>live</b></string>
     <string name="logcat_paused">Logcat: paused</string>
-    <!-- Logcat Overlay i18n -->
+    
     <string name="logcat_filter_hint">Keyword filter</string>
     <string name="logcat_blacklist_hint">Blacklist (comma-separated)</string>
     <string name="logcat_filter_clear">Clear filters</string>
@@ -642,7 +635,7 @@
     <string name="logcat_corner_bottom_left">Resize: bottom-left</string>
     <string name="logcat_corner_bottom_right">Resize: bottom-right</string>
 
-    <!-- Inbuilt Mods -->
+    
     <string name="inbuilt_mods">Inbuilt Mods</string>
     <string name="inbuilt_mods_title">Inbuilt Mods</string>
     <string name="inbuilt_mods_subtitle">Built-in mods ready to use</string>
@@ -652,7 +645,7 @@
     <string name="add">Add</string>
     <string name="remove">Remove</string>
     
-    <!-- Inbuilt Mods -->
+    
     <string name="inbuilt_mod_quick_drop">Quick Drop</string>
     <string name="inbuilt_mod_quick_drop_desc">Drop items quickly</string>
     <string name="inbuilt_mod_camera">Quick Perspective</string>
@@ -699,7 +692,7 @@
     <string name="overlay_button_lock_desc">Prevent dragging and accidental activation</string>
     <string name="settings">Settings</string>
 
-    <!-- Extract Structures -->
+    
     <string name="extract_structures">Extract Structures</string>
     <string name="no_structures_found">No structures found in this world</string>
     <string name="no_structures_found_title">No Structures Found</string>
@@ -713,7 +706,7 @@
     <string name="structures_found_title">Structures Found</string>
     <string name="structures_found_count">%d structures found in this world</string>
 
-    <!-- Mod Menu -->
+    
     <string name="mod_menu">Mod Menu</string>
     <string name="mod_menu_modules">Modules</string>
     <string name="mod_menu_favorites">Favorites</string>
@@ -785,7 +778,7 @@
     <string name="hud_editor_drag_hint">Drag to move panel</string>
     <string name="hud_editor_drag_description">HUD Editor. Drag this area to move the panel.</string>
 
-    <!-- Options Editor -->
+    
     <string name="edit_options">Edit Options</string>
     <string name="options_file_not_found">Options file not found</string>
     <string name="no_options_found">No options found</string>
@@ -794,7 +787,7 @@
     <string name="error_loading_options">Error loading options</string>
     <string name="options_saved">Options saved successfully</string>
 
-    <!-- Quick Launch -->
+    
     <string name="quick_launch_title">Quick Launch</string>
     <string name="quick_launch_subtitle">Launch Minecraft with specific actions using URI protocol</string>
     <string name="quick_launch_how_to_play">How to Play</string>
@@ -822,7 +815,7 @@
     <string name="quick_launch_custom_uri">Custom URI</string>
     <string name="quick_launch_custom_uri_desc">Enter a custom minecraft:// URI</string>
 
-    <!-- Quick Launch Dialogs -->
+    
     <string name="server_ip_hint">Server IP Address</string>
     <string name="server_port_hint">Port (default: 19132)</string>
     <string name="server_name_hint">Server Name</string>
@@ -834,7 +827,7 @@
     <string name="custom_uri_hint">Enter a full minecraft:// URI. Examples:\nminecraft://openStore\nminecraft://?showStoreOffer=UUID</string>
     <string name="select_tab">Select Tab:</string>
 
-    <!-- Quick Launch Validation -->
+    
     <string name="server_ip_required">Server IP is required</string>
     <string name="server_details_required">Server name and IP are required</string>
     <string name="invalid_port">Invalid port number</string>
@@ -843,17 +836,17 @@
     <string name="command_required">Command is required</string>
     <string name="invalid_minecraft_uri">Invalid minecraft:// URI</string>
 
-    <!-- Quick Launch Actions -->
+    
     <string name="connect">Connect</string>
     <string name="join">Join</string>
     <string name="load">Load</string>
     <string name="execute">Execute</string>
 
-    <!-- Quick Actions Menu -->
+    
     <string name="quick_launch">Quick Launch</string>
     <string name="quick_launch_menu_subtitle">Launch with URI actions</string>
 
-    <!-- CurseForge -->
+    
     <string name="curseforge_title">CurseForge</string>
     <string name="curseforge_subtitle">Browse and download contents</string>
     <string name="curseforge_search_hint">Search contents…</string>
@@ -863,7 +856,7 @@
     <string name="curseforge_download_failed">Download failed</string>
     <string name="curseforge_available_files">Available Files</string>
 
-    <!-- Navigation Bar -->
+    
     <string name="nav_launch">Launch</string>
     <string name="nav_download">Download</string>
     <string name="nav_import">Import</string>
@@ -917,7 +910,7 @@
         <item>Use Compatible only in External Mods to filter for your Minecraft version.</item>
         <item>Back up your world before editing its NBT data.</item>
     </string-array>
-    <!-- Personalization -->
+    
     <string name="theme_color_title">Theme Color</string>
     <string name="theme_color_desc">The primary accent color of the application</string>
     <string name="preset_colors">PRESET COLORS</string>
@@ -936,7 +929,7 @@
     <string name="unsupported_version_title">Unsupported Version</string>
     <string name="unsupported_version_msg">This launcher does not support Minecraft versions older than 1.21.80.</string>
 
-    <!-- Generic UI strings added during localization cleanup -->
+    
     <string name="close">Close</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
@@ -987,7 +980,7 @@
     <string name="screenshot_name_placeholder">Screenshot Name</string>
     <string name="screenshot_date_placeholder">Date: 2024-01-01 12:00:00</string>
 
-    <!-- More Buttons editor -->
+    
     <string name="more_buttons_intro">Create Minecraft-style on-screen buttons mapped to exactly one keyboard key each. Buttons never run macros, key sequences, automatic repeats or autoclicking.</string>
     <string name="more_buttons_add_button">Add Button</string>
     <string name="more_buttons_limit_reached">Maximum of %1$d custom buttons reached.</string>
@@ -1046,7 +1039,7 @@
     <string name="more_buttons_default_name">Button</string>
 
 
-    <!-- Hotbar Slot -->
+    
     <string name="inbuilt_mod_hotbar_slot">Hotbar Slot</string>
     <string name="inbuilt_mod_hotbar_slot_desc">Adds separate 1–9 buttons for selecting hotbar slots</string>
     <string name="hotbar_slot_content_description">Hotbar slot %1$d</string>
@@ -1055,7 +1048,7 @@
     <string name="mod_config_hotbar_slot_enabled">Show hotbar slot %1$d</string>
     <string name="mod_config_hotbar_slot_size">Hotbar slot %1$d size (dp)</string>
     <string name="mod_config_hotbar_slot_opacity">Hotbar slot %1$d opacity</string>
-    <!-- Changelog & News -->
+    
     <string name="changelog_title">What’s new</string>
     <string name="changelog_version">SkyNox Client %1$s</string>
     <string name="changelog_continue">Continue</string>
@@ -1078,7 +1071,7 @@
     <string name="mod_config_category_button">Button</string>
     <string name="mod_config_visible_slots">Visible Slots</string>
     <string name="mod_config_hotbar_slot_section">Hotbar Slot %1$d</string>
-    <!-- Selection & Batch Operations -->
+    
     <string name="select">Select</string>
     <string name="select_all">Select All</string>
     <string name="selected">Selected</string>
@@ -1120,10 +1113,6 @@
     <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/SkyNox Client/Backups.</string>
     <string name="inbuilt_mod_uncap_fps">Uncap FPS</string>
     <string name="inbuilt_mod_uncap_fps_desc">Forces GPU / High-Perf mode &amp; uncapped FPS. May be More Fps can heat your device</string>
-    <string name="inbuilt_mod_motion_blur">Motion Blur</string>
-    <string name="inbuilt_mod_motion_blur_desc">Smooth camera motion blur for all devices (1.26.60+)</string>
-    <string name="inbuilt_mod_armor_hud">Armor HUD</string>
-    <string name="inbuilt_mod_armor_hud_desc">Displays equipped armor slots on your HUD</string>
     <string name="mod_config_motion_blur_intensity">Intensity (%)</string>
     <string name="cat_all">All</string>
     <string name="cat_pvp">PvP</string>
@@ -1135,12 +1124,6 @@
     <string name="cat_utility">Utility</string>
     <string name="inbuilt_mod_crosshair">Custom Crosshair</string>
     <string name="inbuilt_mod_crosshair_desc">Customize crosshair size, opacity &amp; SkyNox style</string>
-    <string name="inbuilt_mod_clock_hud">Clock HUD</string>
-    <string name="inbuilt_mod_clock_hud_desc">Displays live real-time clock on your HUD</string>
     <string name="inbuilt_mod_device_info">Device Info HUD</string>
     <string name="inbuilt_mod_device_info_desc">Displays live battery % and available RAM</string>
-    <string name="inbuilt_mod_keystrokes">Keystrokes HUD</string>
-    <string name="inbuilt_mod_keystrokes_desc">Displays WASD &amp; mouse input overlay on HUD</string>
-    <string name="inbuilt_mod_low_graphics">Low Graphics Mode</string>
-    <string name="inbuilt_mod_low_graphics_desc">Reduces fancy graphics, skies &amp; smooth lighting for higher FPS</string>
-</resources>
+    </resources>

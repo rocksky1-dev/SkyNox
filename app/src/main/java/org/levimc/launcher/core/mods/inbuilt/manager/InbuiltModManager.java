@@ -175,7 +175,7 @@ public class InbuiltModManager {
     }
 
     public boolean isModMenuCompact() {
-        return prefs.getBoolean(KEY_MOD_MENU_COMPACT, false);
+        return prefs.getBoolean(KEY_MOD_MENU_COMPACT, true);
     }
 
     public void setModMenuCompact(boolean compact) {

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import org.levimc.launcher.R
+import org.levimc.launcher.core.auth.MsftAccountStore
 import org.levimc.launcher.core.auth.MsftAuthManager
 import org.levimc.launcher.core.packages.InstalledPackages
 import org.levimc.launcher.core.packages.PackageService
@@ -59,7 +60,7 @@ object MinecraftRuntimePreparer {
         listener.onLog("Using ${version.directoryName} (${version.versionCode})")
         trace.mark("Minecraft version resolved", "${version.directoryName} ${version.versionCode}")
 
-        if (FeatureSettings.getInstance().isLauncherManagedMcLoginEnabled) {
+        if (FeatureSettings.getInstance().isLauncherManagedMcLoginEnabled || MsftAccountStore.getActive(context.applicationContext) != null) {
             listener.onProgress(8, context.getString(R.string.ms_login_auth_xbox_device))
             listener.onLog("Preparing Microsoft account")
             try {

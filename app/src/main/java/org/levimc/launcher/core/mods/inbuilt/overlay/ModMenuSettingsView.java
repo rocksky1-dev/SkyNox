@@ -176,7 +176,7 @@ final class ModMenuSettingsView {
 
     private void floatingButton() {
         page = pages.get(2);
-        slider(R.string.mm_button_size, 0, "button_size", prefs.buttonSize(), 32, 76, " dp");
+        slider(R.string.mm_button_size, 0, "button_size", prefs.buttonSize(), 24, 76, " dp");
         choose(R.string.mm_button_shape, 0, strings(R.string.mm_rounded, R.string.mm_circle, R.string.mm_minimal), prefs.buttonShape(), value -> {
             prefs.put("button_shape", value); changed.run();
         });

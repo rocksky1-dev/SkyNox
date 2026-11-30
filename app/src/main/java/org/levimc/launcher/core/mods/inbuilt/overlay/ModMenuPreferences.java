@@ -41,14 +41,14 @@ final class ModMenuPreferences {
         prefs.edit().putString("palette_id", ModMenuTheme.PRESET_IDS[selected]).remove("palette").apply();
     }
     int elementRadius() { return number("element_radius", 8, 3, 14); }
-    int radius() { return number("radius", 14, 6, 22); }
+    int radius() { return number("radius", 18, 6, 24); }
     int textScale() { return number("text_scale", 100, 85, 135); }
-    int width(boolean compact) { return number(compact ? "list_width" : "width", compact ? 52 : 100, 35, 100); }
-    int height() { return number("height", 100, 55, 100); }
+    int width(boolean compact) { return number(compact ? "list_width" : "width", compact ? 52 : 68, 35, 100); }
+    int height() { return number("height", 78, 55, 100); }
     int positionX() { return number("position_x", 500, 0, 1000); }
     int positionY() { return number("position_y", 500, 0, 1000); }
-    int dim() { return number("dim", 10, 0, 60); }
-    int buttonSize() { return number("button_size", 53, 32, 76); }
+    int dim() { return number("dim", 24, 0, 60); }
+    int buttonSize() { return number("button_size", 38, 24, 76); }
     int buttonShape() { return number("button_shape", 1, 0, 2); }
     int notificationPosition() { return number("notification_position", 5, 0, 5); }
     int notificationDuration() { return number("notification_duration", 2500, 1000, 6000); }
