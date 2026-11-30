@@ -19,6 +19,8 @@ public class ContentFile implements Serializable {
     public String fileDate;
     @SerializedName("downloadUrl")
     public String downloadUrl;
+    @SerializedName("fileLength")
+    public long fileLength;
     @SerializedName("gameVersions")
     public List<String> gameVersions;
     @SerializedName("dependencies")
