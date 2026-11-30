@@ -19,7 +19,7 @@ final class ModMenuPreferences {
     void put(String key, boolean value) { prefs.edit().putBoolean(key, value).apply(); }
     int mode() { return number("theme", 1, 0, 2); }
     int accentSource() { return number("accent_source", 0, 0, 1); }
-    int customAccent() { return prefs.getInt("accent", 0xFF737380) | 0xFF000000; }
+    int customAccent() { return prefs.getInt("accent", 0xFF8B5CF6) | 0xFF000000; }
     int palette() {
         String id = prefs.getString("palette_id", null);
         if (id != null) {
@@ -29,7 +29,7 @@ final class ModMenuPreferences {
             return 0;
         }
         if (!prefs.contains("palette")) return 0;
-        int[] legacy = {0, 0, 5, 3, 6, 1, 2, 4, 7, 3, 1, 5, 8, 5, 7, 0};
+        int[] legacy = {0, 1, 6, 4, 7, 2, 3, 5, 8, 4, 2, 6, 9, 6, 8, 1};
         int previous = prefs.getInt("palette", 0);
         int migrated = previous >= 0 && previous < legacy.length ? legacy[previous] : 0;
         setPalette(migrated);

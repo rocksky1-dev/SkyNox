@@ -78,27 +78,6 @@ public final class InbuiltModuleProvider {
         mods.add(create(activity, manager, overlayManager, ModIds.UNCAP_FPS,
                 R.string.inbuilt_mod_uncap_fps, R.string.inbuilt_mod_uncap_fps_desc,
                 groupName));
-        mods.add(create(activity, manager, overlayManager, ModIds.MOTION_BLUR,
-                R.string.inbuilt_mod_motion_blur, R.string.inbuilt_mod_motion_blur_desc,
-                groupName));
-        mods.add(create(activity, manager, overlayManager, ModIds.ARMOR_HUD,
-                R.string.inbuilt_mod_armor_hud, R.string.inbuilt_mod_armor_hud_desc,
-                groupName));
-        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_CROSSHAIR,
-                R.string.inbuilt_mod_crosshair, R.string.inbuilt_mod_crosshair_desc,
-                groupName));
-        mods.add(create(activity, manager, overlayManager, ModIds.KEYSTROKES,
-                R.string.inbuilt_mod_keystrokes, R.string.inbuilt_mod_keystrokes_desc,
-                groupName));
-        mods.add(create(activity, manager, overlayManager, ModIds.CLOCK_HUD,
-                R.string.inbuilt_mod_clock_hud, R.string.inbuilt_mod_clock_hud_desc,
-                groupName));
-        mods.add(create(activity, manager, overlayManager, ModIds.DEVICE_INFO,
-                R.string.inbuilt_mod_device_info, R.string.inbuilt_mod_device_info_desc,
-                groupName));
-        mods.add(create(activity, manager, overlayManager, ModIds.LOW_GRAPHICS,
-                R.string.inbuilt_mod_low_graphics, R.string.inbuilt_mod_low_graphics_desc,
-                groupName));
         mods.add(create(activity, manager, overlayManager, ModIds.CPS_DISPLAY,
                 R.string.inbuilt_mod_cps_display, R.string.inbuilt_mod_cps_display_desc,
                 groupName));
@@ -152,7 +131,7 @@ public final class InbuiltModuleProvider {
 
     private static RuntimeConfigSchema createLocalConfigSchema(Context context, UnifiedMod mod) {
         String modId = mod.getId();
-        if (ModIds.CHICK_PET.equals(modId) || ModIds.MORE_BUTTONS.equals(modId)) return null;
+        if (ModIds.CHICK_PET.equals(modId) || ModIds.MORE_BUTTONS.equals(modId) || ModIds.UNCAP_FPS.equals(modId)) return null;
         boolean hotbar = ModIds.HOTBAR_SLOT.equals(modId);
         boolean gyro = ModIds.GYRO.equals(modId);
         boolean zoom = ModIds.ZOOM.equals(modId);
@@ -248,7 +227,7 @@ public final class InbuiltModuleProvider {
                                                               InbuiltModManager manager,
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
-        if (ModIds.MORE_BUTTONS.equals(modId)) return configs;
+        if (ModIds.MORE_BUTTONS.equals(modId) || ModIds.UNCAP_FPS.equals(modId)) return configs;
         if (ModIds.POJAV_CONTROLS.equals(modId)) {
             configs.add(activationKeybind(context, manager, modId));
             configs.add(config(CFG_EDIT_CONTROLS,
@@ -265,9 +244,7 @@ public final class InbuiltModuleProvider {
                         "56", "20", "100",
                         String.valueOf(manager.getOverlayButtonSize(modId))));
                 configs.add(config(CFG_OVERLAY_OPACITY,
-                        context.getString(ModIds.MOTION_BLUR.equals(modId)
-                                ? R.string.mod_config_motion_blur_intensity
-                                : R.string.mod_config_overlay_opacity_percent),
+                        context.getString(R.string.mod_config_overlay_opacity_percent),
                         UnifiedMod.ConfigType.SLIDER_INT,
                         "100", "0", "100",
                         String.valueOf(manager.getOverlayOpacity(modId))));

@@ -262,7 +262,15 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         holder.itemView.setAlpha(1f);
         holder.icon.setAlpha(1f);
         holder.name.setTextColor(theme.text);
-        holder.itemView.setBackground(theme.touch(theme.raised, new ModMenuPreferences(holder.itemView.getContext()).elementRadius(), true));
+        int cardFill = enabled ? ModMenuTheme.mix(theme.raised, theme.primary, 0.16f) : theme.raised;
+        int cardCorner = new ModMenuPreferences(holder.itemView.getContext()).elementRadius();
+        android.graphics.drawable.RippleDrawable bg = theme.touch(cardFill, cardCorner, true);
+        if (enabled && bg.getDrawable(0) instanceof android.graphics.drawable.GradientDrawable) {
+            ((android.graphics.drawable.GradientDrawable) bg.getDrawable(0)).setStroke(
+                    Math.max(2, Math.round(1.5f * holder.itemView.getResources().getDisplayMetrics().density)),
+                    theme.accent);
+        }
+        holder.itemView.setBackground(bg);
         holder.itemView.setStateListAnimator(null);
         holder.itemView.setSelected(enabled);
     }

@@ -32,7 +32,7 @@ public class InbuiltOverlayManager {
     private final List<BaseOverlayButton> overlays = new ArrayList<>();
     private static final String[] KEYBIND_MOD_IDS = {
             ModIds.QUICK_DROP, ModIds.CAMERA_PERSPECTIVE, ModIds.TOGGLE_HUD,
-            ModIds.AUTO_SPRINT, ModIds.ZOOM, ModIds.FPS_DISPLAY, ModIds.UNCAP_FPS, ModIds.MOTION_BLUR, ModIds.ARMOR_HUD, ModIds.CUSTOM_CROSSHAIR, ModIds.CLOCK_HUD, ModIds.DEVICE_INFO, ModIds.KEYSTROKES, ModIds.LOW_GRAPHICS, ModIds.CPS_DISPLAY,
+            ModIds.AUTO_SPRINT, ModIds.ZOOM, ModIds.FPS_DISPLAY, ModIds.UNCAP_FPS, ModIds.CPS_DISPLAY,
             ModIds.SNAPLOOK, ModIds.VIRTUAL_CURSOR, ModIds.GYRO,
             ModIds.POJAV_CONTROLS, ModIds.HOTBAR_SLOT
     };
@@ -54,12 +54,6 @@ public class InbuiltOverlayManager {
     private SnaplookOverlay snaplookOverlay;
     private GyroOverlay gyroOverlay;
     private FpsDisplayOverlay fpsDisplayOverlay;
-    private MotionBlurOverlay motionBlurOverlay;
-    private ArmorHudOverlay armorHudOverlay;
-    private CustomCrosshairOverlay crosshairOverlay;
-    private SkyNoxInfoHudOverlay clockHudOverlay;
-    private SkyNoxInfoHudOverlay deviceInfoOverlay;
-    private SkyNoxInfoHudOverlay keystrokesOverlay;
     private CpsDisplayOverlay cpsDisplayOverlay;
     private ModMenuButton modMenuButton;
     private ModMenuOverlay modMenuOverlay;
@@ -186,13 +180,6 @@ public class InbuiltOverlayManager {
         modActiveStates.put(ModIds.ZOOM, false);
         modActiveStates.put(ModIds.FPS_DISPLAY, false);
         modActiveStates.put(ModIds.UNCAP_FPS, false);
-        modActiveStates.put(ModIds.MOTION_BLUR, false);
-        modActiveStates.put(ModIds.ARMOR_HUD, false);
-        modActiveStates.put(ModIds.CUSTOM_CROSSHAIR, false);
-        modActiveStates.put(ModIds.CLOCK_HUD, false);
-        modActiveStates.put(ModIds.DEVICE_INFO, false);
-        modActiveStates.put(ModIds.KEYSTROKES, false);
-        modActiveStates.put(ModIds.LOW_GRAPHICS, false);
         modActiveStates.put(ModIds.CPS_DISPLAY, false);
         modActiveStates.put(ModIds.SNAPLOOK, false);
         modActiveStates.put(ModIds.VIRTUAL_CURSOR, false);
@@ -230,13 +217,6 @@ public class InbuiltOverlayManager {
         restorePersistedInbuiltModState(manager, ModIds.ZOOM);
         restorePersistedInbuiltModState(manager, ModIds.FPS_DISPLAY);
         restorePersistedInbuiltModState(manager, ModIds.UNCAP_FPS);
-        restorePersistedInbuiltModState(manager, ModIds.MOTION_BLUR);
-        restorePersistedInbuiltModState(manager, ModIds.ARMOR_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.CUSTOM_CROSSHAIR);
-        restorePersistedInbuiltModState(manager, ModIds.CLOCK_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.DEVICE_INFO);
-        restorePersistedInbuiltModState(manager, ModIds.KEYSTROKES);
-        restorePersistedInbuiltModState(manager, ModIds.LOW_GRAPHICS);
         restorePersistedInbuiltModState(manager, ModIds.CPS_DISPLAY);
         restorePersistedInbuiltModState(manager, ModIds.SNAPLOOK);
         restorePersistedInbuiltModState(manager, ModIds.VIRTUAL_CURSOR);
@@ -370,45 +350,6 @@ public class InbuiltOverlayManager {
             case ModIds.UNCAP_FPS:
                 org.levimc.launcher.core.mods.inbuilt.nativemod.UncapFpsController.apply(activity, true);
                 break;
-            case ModIds.MOTION_BLUR:
-                if (motionBlurOverlay == null) {
-                    motionBlurOverlay = new MotionBlurOverlay(activity);
-                    motionBlurOverlay.show();
-                }
-                break;
-            case ModIds.ARMOR_HUD:
-                if (armorHudOverlay == null) {
-                    armorHudOverlay = new ArmorHudOverlay(activity);
-                    armorHudOverlay.show(savedX, savedY);
-                }
-                break;
-            case ModIds.CUSTOM_CROSSHAIR:
-                if (crosshairOverlay == null) {
-                    crosshairOverlay = new CustomCrosshairOverlay(activity);
-                    crosshairOverlay.show();
-                }
-                break;
-            case ModIds.CLOCK_HUD:
-                if (clockHudOverlay == null) {
-                    clockHudOverlay = new SkyNoxInfoHudOverlay(activity, ModIds.CLOCK_HUD, SkyNoxInfoHudOverlay.Mode.CLOCK);
-                    clockHudOverlay.show(savedX, savedY);
-                }
-                break;
-            case ModIds.DEVICE_INFO:
-                if (deviceInfoOverlay == null) {
-                    deviceInfoOverlay = new SkyNoxInfoHudOverlay(activity, ModIds.DEVICE_INFO, SkyNoxInfoHudOverlay.Mode.DEVICE_INFO);
-                    deviceInfoOverlay.show(savedX, savedY);
-                }
-                break;
-            case ModIds.KEYSTROKES:
-                if (keystrokesOverlay == null) {
-                    keystrokesOverlay = new SkyNoxInfoHudOverlay(activity, ModIds.KEYSTROKES, SkyNoxInfoHudOverlay.Mode.KEYSTROKES);
-                    keystrokesOverlay.show(savedX, savedY);
-                }
-                break;
-            case ModIds.LOW_GRAPHICS:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.LowGraphicsController.apply(activity, true);
-                break;
             case ModIds.CPS_DISPLAY:
                 if (cpsDisplayOverlay == null) {
                     cpsDisplayOverlay = new CpsDisplayOverlay(activity);
@@ -496,41 +437,7 @@ public class InbuiltOverlayManager {
             return;
         }
 
-        if (modId.equals(ModIds.MOTION_BLUR)) {
-            if (motionBlurOverlay != null) {
-                motionBlurOverlay.hide();
-                motionBlurOverlay = null;
-            }
-            return;
-        }
 
-        if (modId.equals(ModIds.ARMOR_HUD)) {
-            if (armorHudOverlay != null) {
-                armorHudOverlay.hide();
-                armorHudOverlay = null;
-            }
-            return;
-        }
-        if (modId.equals(ModIds.CUSTOM_CROSSHAIR)) {
-            if (crosshairOverlay != null) { crosshairOverlay.hide(); crosshairOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.CLOCK_HUD)) {
-            if (clockHudOverlay != null) { clockHudOverlay.hide(); clockHudOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.DEVICE_INFO)) {
-            if (deviceInfoOverlay != null) { deviceInfoOverlay.hide(); deviceInfoOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.KEYSTROKES)) {
-            if (keystrokesOverlay != null) { keystrokesOverlay.hide(); keystrokesOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.LOW_GRAPHICS)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.LowGraphicsController.apply(activity, false);
-            return;
-        }
 
         if (modId.equals(ModIds.CPS_DISPLAY)) {
             if (cpsDisplayOverlay != null) {
@@ -1030,12 +937,6 @@ public class InbuiltOverlayManager {
         if (modId.equals(ModIds.GYRO) && gyroOverlay != null) {
             gyroOverlay.applyConfigurationChanges();
         }
-        if (modId.equals(ModIds.MOTION_BLUR) && motionBlurOverlay != null) { motionBlurOverlay.refreshIntensity(); return; }
-        if (modId.equals(ModIds.ARMOR_HUD) && armorHudOverlay != null) { armorHudOverlay.refreshAppearance(); return; }
-        if (modId.equals(ModIds.CUSTOM_CROSSHAIR) && crosshairOverlay != null) { crosshairOverlay.refreshAppearance(); return; }
-        if (modId.equals(ModIds.CLOCK_HUD) && clockHudOverlay != null) { clockHudOverlay.refreshAppearance(); return; }
-        if (modId.equals(ModIds.DEVICE_INFO) && deviceInfoOverlay != null) { deviceInfoOverlay.refreshAppearance(); return; }
-        if (modId.equals(ModIds.KEYSTROKES) && keystrokesOverlay != null) { keystrokesOverlay.refreshAppearance(); return; }
         if (modId.equals(ModIds.FPS_DISPLAY) && fpsDisplayOverlay != null) {
             fpsDisplayOverlay.applyConfigurationChanges();
         }

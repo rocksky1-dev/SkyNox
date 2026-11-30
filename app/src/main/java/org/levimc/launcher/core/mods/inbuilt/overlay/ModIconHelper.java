@@ -14,13 +14,6 @@ public class ModIconHelper {
             case ModIds.ZOOM -> R.drawable.ic_zoom_normal;
             case ModIds.FPS_DISPLAY -> R.drawable.ic_fps;
             case ModIds.UNCAP_FPS -> R.drawable.ic_uncap_fps;
-            case ModIds.MOTION_BLUR -> R.drawable.ic_motion_blur;
-            case ModIds.ARMOR_HUD -> R.drawable.ic_armor_hud;
-            case ModIds.CUSTOM_CROSSHAIR -> R.drawable.ic_crosshair;
-            case ModIds.CLOCK_HUD -> R.drawable.ic_clock_hud;
-            case ModIds.DEVICE_INFO -> R.drawable.ic_device_info;
-            case ModIds.KEYSTROKES -> R.drawable.ic_keystrokes;
-            case ModIds.LOW_GRAPHICS -> R.drawable.ic_low_graphics;
             case ModIds.CPS_DISPLAY -> R.drawable.ic_cps;
             case ModIds.SNAPLOOK -> R.drawable.ic_snaplook_normal;
             case ModIds.VIRTUAL_CURSOR -> R.drawable.ic_virtual_cursor;

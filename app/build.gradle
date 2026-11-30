@@ -42,7 +42,7 @@ if (curseForgeDebugApiKey.isEmpty()) {
 }
 
 def getGitTag() {
-    def tag = "unknown"
+    def tag = "1.0.0"
     try {
         def stdout = new ByteArrayOutputStream()
         exec {

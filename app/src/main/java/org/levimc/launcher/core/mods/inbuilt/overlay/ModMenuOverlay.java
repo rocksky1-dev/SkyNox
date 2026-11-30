@@ -200,6 +200,7 @@ public class ModMenuOverlay {
         this.theme = new ModMenuTheme(activity);
         this.windowManager = (WindowManager) activity.getSystemService(Activity.WINDOW_SERVICE);
         this.notificationManager = new ModNotificationManager(activity);
+        org.levimc.launcher.util.SkyNoxSfx.init(activity);
     }
     
     public void setCallback(ModMenuCallback callback) {
@@ -542,6 +543,7 @@ public class ModMenuOverlay {
         adapter.setOnModActionListener(new ModMenuAdapter.OnModActionListener() {
             @Override
             public void onToggle(UnifiedMod mod, boolean enabled) {
+                org.levimc.launcher.util.SkyNoxSfx.playModToggle(activity, enabled);
                 mod.applyEnabled(enabled);
                 InbuiltModManager modManager = InbuiltModManager.getInstance(activity);
                 if (modManager.isNotificationsEnabled() && (enabled || preferences.notifyDisabled())) {
@@ -1088,6 +1090,7 @@ public class ModMenuOverlay {
     }
 
     private void setModuleFilter(ModuleFilter filter) {
+        org.levimc.launcher.util.SkyNoxSfx.playClick(activity);
         activeFilter = filter;
         updateFilterButtons();
         applyFilters();
@@ -1123,34 +1126,24 @@ public class ModMenuOverlay {
         switch (activeFilter) {
             case PVP:
                 return org.levimc.launcher.core.mods.inbuilt.model.ModIds.CPS_DISPLAY.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ARMOR_HUD.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CUSTOM_CROSSHAIR.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ZOOM.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.AUTO_SPRINT.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.SNAPLOOK.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.KEYSTROKES.equals(id);
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CAMERA_PERSPECTIVE.equals(id);
             case SURVIVAL:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.CLOCK_HUD.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.DEVICE_INFO.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.AUTO_SPRINT.equals(id)
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.AUTO_SPRINT.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.QUICK_DROP.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CAMERA_PERSPECTIVE.equals(id);
             case OPTIMIZATION:
                 return org.levimc.launcher.core.mods.inbuilt.model.ModIds.UNCAP_FPS.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.FPS_DISPLAY.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.LOW_GRAPHICS.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.DEVICE_INFO.equals(id);
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.FPS_DISPLAY.equals(id);
             case HUD:
                 return org.levimc.launcher.core.mods.inbuilt.model.ModIds.FPS_DISPLAY.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CPS_DISPLAY.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.KEYSTROKES.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ARMOR_HUD.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CLOCK_HUD.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.HOTBAR_SLOT.equals(id);
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.HOTBAR_SLOT.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.TOGGLE_HUD.equals(id);
             case VISUALS:
-                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.CUSTOM_CROSSHAIR.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ZOOM.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.MOTION_BLUR.equals(id)
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.ZOOM.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.SNAPLOOK.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CAMERA_PERSPECTIVE.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CHICK_PET.equals(id);
@@ -1161,7 +1154,6 @@ public class ModMenuOverlay {
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.MORE_BUTTONS.equals(id);
             case UTILITY:
                 return org.levimc.launcher.core.mods.inbuilt.model.ModIds.QUICK_DROP.equals(id)
-                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.DEVICE_INFO.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.GYRO.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.HOTBAR_SLOT.equals(id)
                         || org.levimc.launcher.core.mods.inbuilt.model.ModIds.MORE_BUTTONS.equals(id)
@@ -1369,7 +1361,9 @@ public class ModMenuOverlay {
         android.widget.ImageView logo = (android.widget.ImageView) modMenuLogo;
         logo.setImageTintList(null);
         logo.setImageResource(R.drawable.ic_leaf_logo);
-        logo.setBackground(theme.shape(Color.WHITE, 7, false));
+        logo.setPadding(0, 0, 0, 0);
+        logo.setBackground(theme.shape(Color.TRANSPARENT, 7, false));
+        logo.setClipToOutline(true);
         ViewGroup brand = overlayView.findViewById(R.id.menu_brand_labels);
         ((TextView) brand.getChildAt(0)).setTextColor(theme.text);
         ((TextView) brand.getChildAt(1)).setTextColor(theme.secondary);

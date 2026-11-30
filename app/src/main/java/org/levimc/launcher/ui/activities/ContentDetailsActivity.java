@@ -333,42 +333,230 @@ public class ContentDetailsActivity extends BaseActivity {
         }
     }
 
+    private int cfDp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private static String cfFormatBytes(long bytes) {
+        if (bytes < 1024L) return bytes + " B";
+        double kb = bytes / 1024.0;
+        if (kb < 1024.0) return String.format(java.util.Locale.US, "%.1f KB", kb);
+        return String.format(java.util.Locale.US, "%.2f MB", kb / 1024.0);
+    }
+
+    private static String cfFormatSpeed(double bytesPerSec) {
+        if (bytesPerSec <= 0) return "0 KB/s";
+        double kb = bytesPerSec / 1024.0;
+        if (kb < 1024.0) return String.format(java.util.Locale.US, "%.0f KB/s", kb);
+        return String.format(java.util.Locale.US, "%.2f MB/s", kb / 1024.0);
+    }
+
+    private android.app.Dialog activeDownloadDialog;
+
+    private void dismissActiveDownloadDialog() {
+        if (activeDownloadDialog != null) {
+            try { activeDownloadDialog.dismiss(); } catch (Exception ignored) {}
+            activeDownloadDialog = null;
+        }
+    }
+
     private void downloadAndImport(ContentFile file) {
+        final android.app.Dialog dialog = new android.app.Dialog(this);
+        final ProgressBar[] barHolder = new ProgressBar[1];
+        final TextView[] subHolder = new TextView[1];
+        final TextView[] percentHolder = new TextView[1];
+        final TextView[] sizeHolder = new TextView[1];
+        final TextView[] speedHolder = new TextView[1];
+        final java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean(false);
+
         runOnUiThread(() -> {
-            progressBar.setVisibility(View.VISIBLE);
-            progressBar.setIndeterminate(true);
             btnInstall.setEnabled(false);
-            Toast.makeText(this, getString(R.string.curseforge_downloading), Toast.LENGTH_SHORT).show();
+            dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+            dialog.setCancelable(false);
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
+
+            android.widget.LinearLayout card = new android.widget.LinearLayout(this);
+            card.setOrientation(android.widget.LinearLayout.VERTICAL);
+            card.setPadding(cfDp(20), cfDp(18), cfDp(20), cfDp(16));
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    new int[]{android.graphics.Color.rgb(22, 14, 48), android.graphics.Color.rgb(11, 18, 46)}
+            );
+            bg.setCornerRadius(cfDp(16));
+            bg.setStroke(cfDp(1), android.graphics.Color.argb(170, 168, 85, 247));
+            card.setBackground(bg);
+
+            TextView dTitle = new TextView(this);
+            dTitle.setText(content.name != null ? content.name : file.fileName);
+            dTitle.setTextColor(android.graphics.Color.rgb(245, 243, 255));
+            dTitle.setTextSize(15f);
+            dTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            dTitle.setMaxLines(1);
+            dTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            card.addView(dTitle);
+
+            TextView dSub = new TextView(this);
+            dSub.setText(file.fileName != null ? file.fileName : getString(R.string.curseforge_downloading));
+            dSub.setTextColor(android.graphics.Color.rgb(184, 178, 216));
+            dSub.setTextSize(12f);
+            dSub.setMaxLines(1);
+            dSub.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+            android.widget.LinearLayout.LayoutParams subLp = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            subLp.topMargin = cfDp(4);
+            card.addView(dSub, subLp);
+            subHolder[0] = dSub;
+
+            ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            bar.setMax(100);
+            bar.setProgress(0);
+            bar.setIndeterminate(false);
+            android.graphics.drawable.GradientDrawable track = new android.graphics.drawable.GradientDrawable();
+            track.setColor(android.graphics.Color.argb(60, 255, 255, 255));
+            track.setCornerRadius(cfDp(6));
+            android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{android.graphics.Color.rgb(139, 92, 246), android.graphics.Color.rgb(59, 130, 246)}
+            );
+            fill.setCornerRadius(cfDp(6));
+            android.graphics.drawable.ClipDrawable clip = new android.graphics.drawable.ClipDrawable(
+                    fill, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL);
+            android.graphics.drawable.LayerDrawable layers = new android.graphics.drawable.LayerDrawable(
+                    new android.graphics.drawable.Drawable[]{track, clip});
+            layers.setId(0, android.R.id.background);
+            layers.setId(1, android.R.id.progress);
+            bar.setProgressDrawable(layers);
+            android.widget.LinearLayout.LayoutParams barLp = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT, cfDp(10));
+            barLp.topMargin = cfDp(14);
+            card.addView(bar, barLp);
+            barHolder[0] = bar;
+
+            android.widget.LinearLayout statsRow = new android.widget.LinearLayout(this);
+            statsRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            android.widget.LinearLayout.LayoutParams statsLp = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            statsLp.topMargin = cfDp(10);
+
+            TextView pctView = new TextView(this);
+            pctView.setText("0%");
+            pctView.setTextColor(android.graphics.Color.rgb(167, 139, 250));
+            pctView.setTextSize(13f);
+            pctView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            statsRow.addView(pctView, new android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            percentHolder[0] = pctView;
+
+            TextView sizeView = new TextView(this);
+            sizeView.setText(file.fileLength > 0 ? "0 KB / " + cfFormatBytes(file.fileLength) : "0 KB");
+            sizeView.setTextColor(android.graphics.Color.rgb(226, 232, 240));
+            sizeView.setTextSize(12f);
+            sizeView.setGravity(android.view.Gravity.CENTER);
+            statsRow.addView(sizeView, new android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1.4f));
+            sizeHolder[0] = sizeView;
+
+            TextView spdView = new TextView(this);
+            spdView.setText("0 KB/s");
+            spdView.setTextColor(android.graphics.Color.rgb(56, 189, 248));
+            spdView.setTextSize(12f);
+            spdView.setGravity(android.view.Gravity.END);
+            statsRow.addView(spdView, new android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            speedHolder[0] = spdView;
+
+            card.addView(statsRow, statsLp);
+
+            TextView cancelBtn = new TextView(this);
+            cancelBtn.setText(R.string.cancel);
+            cancelBtn.setTextColor(android.graphics.Color.rgb(248, 113, 113));
+            cancelBtn.setTextSize(13f);
+            cancelBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            cancelBtn.setGravity(android.view.Gravity.END);
+            cancelBtn.setPadding(cfDp(8), cfDp(10), cfDp(4), cfDp(2));
+            cancelBtn.setOnClickListener(v -> {
+                cancelled.set(true);
+                dismissActiveDownloadDialog();
+                btnInstall.setEnabled(true);
+            });
+            card.addView(cancelBtn);
+
+            dialog.setContentView(card);
+            if (dialog.getWindow() != null) {
+                int width = Math.min(cfDp(380), Math.round(getResources().getDisplayMetrics().widthPixels * 0.86f));
+                dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+            activeDownloadDialog = dialog;
+            dialog.show();
         });
-        
+
         downloadExecutor.execute(() -> {
             try {
                 File cacheDir = getCacheDir();
                 File outputFile = new File(cacheDir, file.fileName);
-                
-                OkHttpClient client = new OkHttpClient();
+
+                OkHttpClient httpClient = new OkHttpClient();
                 Request request = new Request.Builder().url(file.downloadUrl).build();
-                
-                try (Response response = client.newCall(request).execute()) {
-                    if (!response.isSuccessful()) throw new IOException("Failed to download");
-                    
+
+                try (Response response = httpClient.newCall(request).execute()) {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        throw new IOException("Failed to download");
+                    }
+                    long total = response.body().contentLength();
+                    if (total <= 0 && file.fileLength > 0) total = file.fileLength;
+
                     try (InputStream is = response.body().byteStream();
                          FileOutputStream fos = new FileOutputStream(outputFile)) {
-                        byte[] buffer = new byte[8192];
+                        byte[] buffer = new byte[16384];
+                        long downloaded = 0;
+                        long lastUi = 0;
+                        long lastBytes = 0;
+                        long lastTime = android.os.SystemClock.elapsedRealtime();
+                        double speedBps = 0;
                         int read;
                         while ((read = is.read(buffer)) != -1) {
+                            if (cancelled.get()) {
+                                if (outputFile.exists()) outputFile.delete();
+                                return;
+                            }
                             fos.write(buffer, 0, read);
+                            downloaded += read;
+                            long now = android.os.SystemClock.elapsedRealtime();
+                            if (now - lastUi >= 120 || (total > 0 && downloaded >= total)) {
+                                long dt = Math.max(1, now - lastTime);
+                                if (dt >= 250) {
+                                    speedBps = (downloaded - lastBytes) * 1000.0 / dt;
+                                    lastBytes = downloaded;
+                                    lastTime = now;
+                                }
+                                final int pct = total > 0 ? (int) Math.min(100, (downloaded * 100L) / total) : 0;
+                                final String sizeStr = total > 0
+                                        ? cfFormatBytes(downloaded) + " / " + cfFormatBytes(total)
+                                        : cfFormatBytes(downloaded);
+                                final String spdStr = cfFormatSpeed(speedBps);
+                                runOnUiThread(() -> {
+                                    if (barHolder[0] != null) barHolder[0].setProgress(pct);
+                                    if (percentHolder[0] != null) percentHolder[0].setText(pct + "%");
+                                    if (sizeHolder[0] != null) sizeHolder[0].setText(sizeStr);
+                                    if (speedHolder[0] != null) speedHolder[0].setText(spdStr);
+                                });
+                                lastUi = now;
+                            }
                         }
                     }
                 }
 
+                if (cancelled.get()) return;
                 runOnUiThread(() -> {
-                    Toast.makeText(this, getString(R.string.curseforge_importing), Toast.LENGTH_SHORT).show();
+                    if (barHolder[0] != null) barHolder[0].setProgress(100);
+                    if (percentHolder[0] != null) percentHolder[0].setText("100%");
+                    if (subHolder[0] != null) subHolder[0].setText(getString(R.string.curseforge_importing));
+                    if (speedHolder[0] != null) speedHolder[0].setText("Installing...");
                     importFile(outputFile);
                 });
 
             } catch (Exception e) {
                 runOnUiThread(() -> {
+                    dismissActiveDownloadDialog();
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     Toast.makeText(this, getString(R.string.curseforge_download_failed) + ": " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -382,6 +570,7 @@ public class ContentDetailsActivity extends BaseActivity {
         
         GameVersion currentVersion = versionManager.getSelectedVersion();
         if (currentVersion == null) {
+            dismissActiveDownloadDialog();
             progressBar.setVisibility(View.GONE);
             btnInstall.setEnabled(true);
             Toast.makeText(this, R.string.not_found_version, Toast.LENGTH_SHORT).show();
@@ -398,6 +587,7 @@ public class ContentDetailsActivity extends BaseActivity {
                 @Override
                 public void onSuccess(String message) {
                     runOnUiThread(() -> {
+                        dismissActiveDownloadDialog();
                         progressBar.setVisibility(View.GONE);
                         btnInstall.setEnabled(true);
                         Toast.makeText(ContentDetailsActivity.this, message, Toast.LENGTH_SHORT).show();
@@ -408,6 +598,7 @@ public class ContentDetailsActivity extends BaseActivity {
                 @Override
                 public void onError(String error) {
                     runOnUiThread(() -> {
+                        dismissActiveDownloadDialog();
                         progressBar.setVisibility(View.GONE);
                         btnInstall.setEnabled(true);
                         Toast.makeText(ContentDetailsActivity.this, error, Toast.LENGTH_LONG).show();

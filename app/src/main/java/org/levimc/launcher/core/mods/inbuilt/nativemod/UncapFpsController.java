@@ -59,12 +59,16 @@ public final class UncapFpsController {
         try {
             GameVersion gv = VersionManager.get(activity).getSelectedVersion();
             if (gv == null) return;
-            FeatureSettings.StorageType resolved = LauncherStorage.normalizeContentStorageType(
-                    FeatureSettings.StorageType.INTERNAL, gv.versionIsolation);
-            File root = LauncherStorage.getContentGameDataDir(activity, gv.getStorageProfileId(), resolved);
-            File options = new File(root, "games/com.mojang/minecraftpe/options.txt");
+            String profileId = gv.getStorageProfileId();
+            boolean isolated = gv.versionIsolation;
+            File internalDir = LauncherStorage.getStorageGameDataDir(activity, profileId, isolated, false);
+            File options = new File(internalDir, "minecraftpe/options.txt");
             if (!options.isFile()) {
-                options = new File(root, "options.txt");
+                File externalDir = LauncherStorage.getStorageGameDataDir(activity, profileId, isolated, true);
+                File externalOptions = new File(externalDir, "minecraftpe/options.txt");
+                if (externalOptions.isFile()) {
+                    options = externalOptions;
+                }
             }
             if (!options.isFile()) return;
 

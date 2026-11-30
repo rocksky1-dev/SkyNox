@@ -23,13 +23,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import org.levimc.launcher.R;
 
 final class ModMenuTheme {
-    static final String[] PRESETS = {"Graphite", "Midnight", "Ocean", "Forest", "Amethyst", "Rose", "Ember", "Sandstone", "Monokai"};
-    static final String[] PRESET_IDS = {"graphite", "midnight", "ocean", "forest", "amethyst", "rose", "ember", "sandstone", "monokai"};
-    private static final int[] PRESET_NAMES = {R.string.mm_palette_graphite, R.string.mm_palette_midnight,
+    static final String[] PRESETS = {"SkyNox", "Graphite", "Midnight", "Ocean", "Forest", "Amethyst", "Rose", "Ember", "Sandstone", "Monokai"};
+    static final String[] PRESET_IDS = {"skynox", "graphite", "midnight", "ocean", "forest", "amethyst", "rose", "ember", "sandstone", "monokai"};
+    private static final int[] PRESET_NAMES = {R.string.mm_palette_skynox, R.string.mm_palette_graphite, R.string.mm_palette_midnight,
             R.string.mm_palette_ocean, R.string.mm_palette_forest, R.string.mm_palette_amethyst,
             R.string.mm_palette_rose, R.string.mm_palette_ember, R.string.mm_palette_sandstone,
             R.string.mm_palette_monokai};
     private static final int[][] DARK_COLORS = {
+            {0xFF0E0922, 0xFF0A0618, 0xFF171136, 0xFF281D59, 0xFF4C3694, 0xFFF5F3FF, 0xFFB8B2D8, 0xFF8B5CF6},
             {0xFF101010, 0xFF121215, 0xFF18181B, 0xFF222226, 0xFF39393E, 0xFFFFFFFF, 0xFFA1A1AA, 0xFF52525B},
             {0xFF0A1020, 0xFF070C18, 0xFF121D35, 0xFF1C2D4C, 0xFF33496E, 0xFFE9F0FF, 0xFFA4B6D6, 0xFF7DA7FF},
             {0xFF071E23, 0xFF06171C, 0xFF10303A, 0xFF184450, 0xFF2E626D, 0xFFE3FAFF, 0xFF9CBFC7, 0xFF45D4D2},
@@ -41,6 +42,7 @@ final class ModMenuTheme {
             {0xFF24251F, 0xFF191B16, 0xFF303229, 0xFF414437, 0xFF60644D, 0xFFF8F8EC, 0xFFB8BD9D, 0xFFA8D65A}
     };
     private static final int[][] LIGHT_COLORS = {
+            {0xFFF3F0FF, 0xFFE9E2FF, 0xFFFCFBFF, 0xFFDFD5FF, 0xFFB8A3F5, 0xFF1A103D, 0xFF5B4D8A, 0xFF7C3AED},
             {0xFFEDEDEE, 0xFFF1F2F5, 0xFFFFFFFF, 0xFFF2F2F4, 0xFFD1D1D5, 0xFF18181B, 0xFF62626B, 0xFF52525B},
             {0xFFECF1FF, 0xFFDEE7FC, 0xFFF9FAFF, 0xFFD6E2FF, 0xFFA8BCDF, 0xFF182B4C, 0xFF4F6485, 0xFF416CD7},
             {0xFFEAF9F8, 0xFFD5EEED, 0xFFF8FEFD, 0xFFCBEBE8, 0xFF92BEBE, 0xFF123A40, 0xFF49737A, 0xFF117D87},

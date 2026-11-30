@@ -2,6 +2,7 @@
     <string name="mm_color_mode">Appearance mode</string>
     <string name="mm_color_mode_hint">Choose Dark, Light, or follow your device.</string>
     <string name="mm_palette_full_hint">Choose colors for the whole menu.</string>
+    <string name="mm_palette_skynox">SkyNox</string>
     <string name="mm_palette_graphite">Graphite</string>
     <string name="mm_palette_midnight">Midnight</string>
     <string name="mm_palette_ocean">Ocean</string>

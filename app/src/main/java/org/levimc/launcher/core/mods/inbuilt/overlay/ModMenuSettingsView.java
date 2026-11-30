@@ -107,7 +107,7 @@ final class ModMenuSettingsView {
         LinearLayout swatches = new LinearLayout(context);
         swatches.setGravity(Gravity.CENTER_VERTICAL);
         swatches.setPadding(theme.dp(4), theme.dp(3), theme.dp(4), theme.dp(5));
-        int[] colors = {0xFF737380, 0xFF487CE8, 0xFF9254EC, 0xFFF05F88, 0xFFD3A64C, 0xFF18B1CF};
+        int[] colors = {0xFF8B5CF6, 0xFF3B82F6, 0xFF38BDF8, 0xFFF05F88, 0xFFD3A64C, 0xFF737380};
         for (int color : colors) {
             TextView swatch = theme.label(prefs.accentSource() == 1 && prefs.customAccent() == color ? "✓" : "", 12, true);
             swatch.setGravity(Gravity.CENTER);

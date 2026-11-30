@@ -108,6 +108,7 @@ public class MainActivity extends BaseActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         closeLauncherRestartAfterFirstDraw();
+        org.levimc.launcher.util.SkyNoxSfx.init(this);
         setupNavBar();
         setupManagersAndHandlers();
         if (!isInstanceShortcutIntent()) {
@@ -291,8 +292,8 @@ public class MainActivity extends BaseActivity {
         modsListContainer = binding.modsListContainer;
 
         // The whole card opens the mods page; while mods are listed, the list itself is the touch target.
-        binding.manageModsButton.setOnClickListener(v -> openModsFullscreen());
-        binding.modCard.setOnClickListener(v -> openModsFullscreen());
+        binding.manageModsButton.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); openModsFullscreen(); });
+        binding.modCard.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); openModsFullscreen(); });
         modsListContainer.setOnClickListener(v -> openModsFullscreen());
         UiKit.tintSoftAccent(binding.loaderChip, 8);
 
@@ -408,11 +409,11 @@ public class MainActivity extends BaseActivity {
     @SuppressLint({"ClickableViewAccessibility", "UnsafeIntentLaunch"})
     private void initListeners() {
         setLaunchEnabled(false);
-        binding.launchButton.setOnClickListener(v -> launchGame());
-        binding.homeLaunchMenuButton.setOnClickListener(this::showLaunchMenu);
-        binding.selectVersionButton.setOnClickListener(v -> showVersionSelectDialog());
+        binding.launchButton.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); launchGame(); });
+        binding.homeLaunchMenuButton.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); showLaunchMenu(v); });
+        binding.selectVersionButton.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); showVersionSelectDialog(); });
         DynamicAnim.applyPressScale(binding.selectVersionButton);
-        binding.homeInstanceSettingsButton.setOnClickListener(v -> openInstanceSettings());
+        binding.homeInstanceSettingsButton.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); openInstanceSettings(); });
         DynamicAnim.applyPressScale(binding.homeInstanceSettingsButton);
         styleHomeAccents();
 
@@ -453,11 +454,11 @@ public class MainActivity extends BaseActivity {
             skinPacksCountText.setText(String.valueOf(counts.skinPacks));
         });
 
-        binding.contentViewAll.setOnClickListener(v -> openContentManagement());
+        binding.contentViewAll.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); openContentManagement(); });
 
-        binding.contentWorldsRow.setOnClickListener(v -> openContentList(ContentListActivity.TYPE_WORLDS));
-        binding.contentResourcePacksRow.setOnClickListener(v -> openContentList(ContentListActivity.TYPE_RESOURCE_PACKS));
-        binding.contentSkinPacksRow.setOnClickListener(v -> openContentList(ContentListActivity.TYPE_SKIN_PACKS));
+        binding.contentWorldsRow.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); openContentList(ContentListActivity.TYPE_WORLDS); });
+        binding.contentResourcePacksRow.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); openContentList(ContentListActivity.TYPE_RESOURCE_PACKS); });
+        binding.contentSkinPacksRow.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); openContentList(ContentListActivity.TYPE_SKIN_PACKS); });
 
         refreshContentCounts();
     }
@@ -508,10 +509,10 @@ public class MainActivity extends BaseActivity {
     }
 
     private void initMiscellaneousSection() {
-        binding.miscCurseforgeRow.setOnClickListener(v -> startActivity(new Intent(this, CurseForgeActivity.class)));
+        binding.miscCurseforgeRow.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); startActivity(new Intent(this, CurseForgeActivity.class)); });
         binding.miscPkgRow.setOnClickListener(v -> startActivity(org.levimc.launcher.ui.packages.PackagesActivity.intent(
                 this, versionManager != null ? versionManager.getSelectedVersion() : null, null)));
-        binding.miscExternalModsRow.setOnClickListener(v -> startActivity(new Intent(this, ExternalModsActivity.class)));
+        binding.miscExternalModsRow.setOnClickListener(v -> { org.levimc.launcher.util.SkyNoxSfx.playClick(this); startActivity(new Intent(this, ExternalModsActivity.class)); });
     }
 
     /** Colors that depend on the chosen theme color, and the per-category icon chips. */
