@@ -25,7 +25,11 @@ object NativeBridgeHelper {
 
     @JvmStatic
     fun getAppContext(): Context {
-        return LauncherApplication.context
+        val base = LauncherApplication.context
+        return object : android.content.ContextWrapper(base) {
+            override fun getPackageName(): String = "org.levimc.launcher"
+            override fun getOpPackageName(): String = "org.levimc.launcher"
+        }
     }
 
     @JvmStatic
@@ -136,7 +140,7 @@ object NativeBridgeHelper {
             val json = getString("feature_settings", "settings_json", null)
             if (!json.isNullOrEmpty()) {
                 val obj = JSONObject(json)
-                obj.optBoolean("launcherManagedMcLoginEnabled", false)
+                obj.optBoolean("launcherManagedMcLoginEnabled", true)
             } else {
                 false
             }

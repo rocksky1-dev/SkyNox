@@ -6,7 +6,7 @@ public class FeatureSettings {
     private static volatile FeatureSettings INSTANCE;
     private static Context appContext;
     private boolean versionIsolationEnabled = false;
-    private boolean launcherManagedMcLoginEnabled = false;
+    private boolean launcherManagedMcLoginEnabled = true;
     private boolean logcatOverlayEnabled = false;
     private Boolean crashUploadEnabled = true;
     private boolean discordRichPresenceEnabled = true;

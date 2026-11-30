@@ -273,13 +273,25 @@ public class ModMenuButton {
         button.setImageResource(R.drawable.ic_leaf_logo);
         button.setImageTintList(null);
         button.clearColorFilter();
-        button.setBackground(theme.touch(prefs.buttonShape() == 2 ? android.graphics.Color.TRANSPARENT : android.graphics.Color.WHITE,
-                prefs.buttonShape() == 1 ? prefs.buttonSize() / 2f : 10, false));
-        button.setPadding(size / 7, size / 7, size / 7, size / 7);
+        button.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        button.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        button.setPadding(0, 0, 0, 0);
         button.setContentDescription(activity.getString(R.string.mod_menu_modules));
         button.setElevation(0f);
         button.setTranslationZ(0f);
-        button.setOutlineProvider(null);
+        final boolean isCircle = prefs.buttonShape() == 1;
+        final float radiusPx = theme.dp(12);
+        button.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(android.view.View view, android.graphics.Outline outline) {
+                if (isCircle) {
+                    outline.setOval(0, 0, view.getWidth(), view.getHeight());
+                } else {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radiusPx);
+                }
+            }
+        });
+        button.setClipToOutline(true);
         buttonView.setBackground(null);
         buttonView.setElevation(0f);
         buttonView.setTranslationZ(0f);

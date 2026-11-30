@@ -50,10 +50,13 @@ import java.util.Set;
 public class ModMenuOverlay {
     private enum ModuleFilter {
         ALL,
-        FAVORITES,
-        ENABLED,
-        INBUILT,
-        EXTERNAL
+        PVP,
+        SURVIVAL,
+        OPTIMIZATION,
+        HUD,
+        VISUALS,
+        INTERFACE,
+        UTILITY
     }
 
     private enum MenuSection {
@@ -89,7 +92,7 @@ public class ModMenuOverlay {
     private ImageButton clearSearchBtn;
     private TextView navModules, navSettings, navHudEditor;
     private ImageButton compactNavModules, compactNavSettings, compactNavHudEditor;
-    private TextView filterAll, filterFavorites, filterEnabled, filterInbuilt, filterExternal;
+    private TextView filterAll, filterPvp, filterSurvival, filterOptimization, filterHud, filterVisuals, filterInterface, filterUtility;
     private TextView moduleCountText, emptyStateText;
     private TextView compactFilterSelector, compactModuleCount;
     private View settingsContainer;
@@ -325,10 +328,13 @@ public class ModMenuOverlay {
         compactNavSettings = overlayView.findViewById(R.id.nav_settings_compact);
         compactNavHudEditor = overlayView.findViewById(R.id.nav_hud_editor_compact);
         filterAll = overlayView.findViewById(R.id.filter_all);
-        filterFavorites = overlayView.findViewById(R.id.filter_favorites);
-        filterEnabled = overlayView.findViewById(R.id.filter_enabled);
-        filterInbuilt = overlayView.findViewById(R.id.filter_inbuilt);
-        filterExternal = overlayView.findViewById(R.id.filter_external);
+        filterPvp = overlayView.findViewById(R.id.filter_pvp);
+        filterSurvival = overlayView.findViewById(R.id.filter_survival);
+        filterOptimization = overlayView.findViewById(R.id.filter_optimization);
+        filterHud = overlayView.findViewById(R.id.filter_hud);
+        filterVisuals = overlayView.findViewById(R.id.filter_visuals);
+        filterInterface = overlayView.findViewById(R.id.filter_interface);
+        filterUtility = overlayView.findViewById(R.id.filter_utility);
         moduleCountText = overlayView.findViewById(R.id.module_count_text);
         settingsContainer = overlayView.findViewById(R.id.settings_container);
         modulesContainer = overlayView.findViewById(R.id.modules_container);
@@ -544,9 +550,7 @@ public class ModMenuOverlay {
                 if (callback != null) {
                     callback.onModToggled(mod.getStableKey(), enabled);
                 }
-                if (activeFilter == ModuleFilter.ENABLED) {
-                    applyFilters();
-                }
+                
             }
             @Override
             public void onConfig(UnifiedMod mod) {
@@ -560,9 +564,7 @@ public class ModMenuOverlay {
                 } else {
                     favoriteKeys.remove(mod.getStableKey());
                 }
-                if (activeFilter == ModuleFilter.FAVORITES) {
-                    applyFilters();
-                }
+                
             }
         });
         modsRecycler.setAdapter(adapter);
@@ -1057,17 +1059,15 @@ public class ModMenuOverlay {
 
     private int getFilterLabelRes(ModuleFilter filter) {
         switch (filter) {
-            case FAVORITES:
-                return R.string.mod_menu_favorites;
-            case ENABLED:
-                return R.string.mod_menu_filter_enabled;
-            case INBUILT:
-                return R.string.mod_menu_filter_inbuilt;
-            case EXTERNAL:
-                return R.string.mod_menu_filter_external;
+            case PVP: return R.string.cat_pvp;
+            case SURVIVAL: return R.string.cat_survival;
+            case OPTIMIZATION: return R.string.cat_optimization;
+            case HUD: return R.string.cat_hud;
+            case VISUALS: return R.string.cat_visuals;
+            case INTERFACE: return R.string.cat_interface;
+            case UTILITY: return R.string.cat_utility;
             case ALL:
-            default:
-                return R.string.filter_all;
+            default: return R.string.cat_all;
         }
     }
 
@@ -1076,21 +1076,14 @@ public class ModMenuOverlay {
     }
 
     private void setupFilterButtons() {
-        if (filterAll != null) {
-            filterAll.setOnClickListener(v -> setModuleFilter(ModuleFilter.ALL));
-        }
-        if (filterFavorites != null) {
-            filterFavorites.setOnClickListener(v -> setModuleFilter(ModuleFilter.FAVORITES));
-        }
-        if (filterEnabled != null) {
-            filterEnabled.setOnClickListener(v -> setModuleFilter(ModuleFilter.ENABLED));
-        }
-        if (filterInbuilt != null) {
-            filterInbuilt.setOnClickListener(v -> setModuleFilter(ModuleFilter.INBUILT));
-        }
-        if (filterExternal != null) {
-            filterExternal.setOnClickListener(v -> setModuleFilter(ModuleFilter.EXTERNAL));
-        }
+        if (filterAll != null) filterAll.setOnClickListener(v -> setModuleFilter(ModuleFilter.ALL));
+        if (filterPvp != null) filterPvp.setOnClickListener(v -> setModuleFilter(ModuleFilter.PVP));
+        if (filterSurvival != null) filterSurvival.setOnClickListener(v -> setModuleFilter(ModuleFilter.SURVIVAL));
+        if (filterOptimization != null) filterOptimization.setOnClickListener(v -> setModuleFilter(ModuleFilter.OPTIMIZATION));
+        if (filterHud != null) filterHud.setOnClickListener(v -> setModuleFilter(ModuleFilter.HUD));
+        if (filterVisuals != null) filterVisuals.setOnClickListener(v -> setModuleFilter(ModuleFilter.VISUALS));
+        if (filterInterface != null) filterInterface.setOnClickListener(v -> setModuleFilter(ModuleFilter.INTERFACE));
+        if (filterUtility != null) filterUtility.setOnClickListener(v -> setModuleFilter(ModuleFilter.UTILITY));
         updateFilterButtons();
     }
 
@@ -1126,15 +1119,53 @@ public class ModMenuOverlay {
     }
 
     private boolean matchesActiveFilter(UnifiedMod mod) {
+        String id = mod.getId();
         switch (activeFilter) {
-            case FAVORITES:
-                return isFavorite(mod);
-            case ENABLED:
-                return mod.isEnabled();
-            case INBUILT:
-                return mod.getSource() == UnifiedMod.Source.INBUILT;
-            case EXTERNAL:
-                return mod.getSource() == UnifiedMod.Source.EXTERNAL;
+            case PVP:
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.CPS_DISPLAY.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ARMOR_HUD.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CUSTOM_CROSSHAIR.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ZOOM.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.AUTO_SPRINT.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.SNAPLOOK.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.KEYSTROKES.equals(id);
+            case SURVIVAL:
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.CLOCK_HUD.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.DEVICE_INFO.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.AUTO_SPRINT.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.QUICK_DROP.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CAMERA_PERSPECTIVE.equals(id);
+            case OPTIMIZATION:
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.UNCAP_FPS.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.FPS_DISPLAY.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.LOW_GRAPHICS.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.DEVICE_INFO.equals(id);
+            case HUD:
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.FPS_DISPLAY.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CPS_DISPLAY.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.KEYSTROKES.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ARMOR_HUD.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CLOCK_HUD.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.HOTBAR_SLOT.equals(id);
+            case VISUALS:
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.CUSTOM_CROSSHAIR.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.ZOOM.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.MOTION_BLUR.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.SNAPLOOK.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CAMERA_PERSPECTIVE.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.CHICK_PET.equals(id);
+            case INTERFACE:
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.TOGGLE_HUD.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.VIRTUAL_CURSOR.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.POJAV_CONTROLS.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.MORE_BUTTONS.equals(id);
+            case UTILITY:
+                return org.levimc.launcher.core.mods.inbuilt.model.ModIds.QUICK_DROP.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.DEVICE_INFO.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.GYRO.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.HOTBAR_SLOT.equals(id)
+                        || org.levimc.launcher.core.mods.inbuilt.model.ModIds.MORE_BUTTONS.equals(id)
+                        || mod.getSource() == UnifiedMod.Source.EXTERNAL;
             case ALL:
             default:
                 return true;
@@ -1164,10 +1195,13 @@ public class ModMenuOverlay {
 
     private void updateFilterButtons() {
         updateFilterButton(filterAll, activeFilter == ModuleFilter.ALL);
-        updateFilterButton(filterFavorites, activeFilter == ModuleFilter.FAVORITES);
-        updateFilterButton(filterEnabled, activeFilter == ModuleFilter.ENABLED);
-        updateFilterButton(filterInbuilt, activeFilter == ModuleFilter.INBUILT);
-        updateFilterButton(filterExternal, activeFilter == ModuleFilter.EXTERNAL);
+        updateFilterButton(filterPvp, activeFilter == ModuleFilter.PVP);
+        updateFilterButton(filterSurvival, activeFilter == ModuleFilter.SURVIVAL);
+        updateFilterButton(filterOptimization, activeFilter == ModuleFilter.OPTIMIZATION);
+        updateFilterButton(filterHud, activeFilter == ModuleFilter.HUD);
+        updateFilterButton(filterVisuals, activeFilter == ModuleFilter.VISUALS);
+        updateFilterButton(filterInterface, activeFilter == ModuleFilter.INTERFACE);
+        updateFilterButton(filterUtility, activeFilter == ModuleFilter.UTILITY);
         updateCompactFilterSelector();
     }
 
@@ -1231,7 +1265,7 @@ public class ModMenuOverlay {
             String query = searchInput != null ? searchInput.getText().toString().trim() : "";
             if (!query.isEmpty()) {
                 emptyStateText.setText(R.string.mod_menu_no_matches);
-            } else if (activeFilter == ModuleFilter.FAVORITES) {
+            } else if (activeFilter != ModuleFilter.ALL) {
                 emptyStateText.setText(R.string.mod_menu_no_favorites);
             } else {
                 emptyStateText.setText(R.string.mod_menu_no_mods);
