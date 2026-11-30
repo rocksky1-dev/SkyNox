@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           mkdir -p app
           if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
-            echo "Using CI placeholder google-services.json for com.skynox.client"
+            echo "Using CI placeholder google-services.json for org.levimc.launcher"
             cat > app/google-services.json <<'JSON'
           {
             "project_info": {
@@ -53,7 +53,7 @@ jobs:
                 "client_info": {
                   "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
                   "android_client_info": {
-                    "package_name": "com.skynox.client"
+                    "package_name": "org.levimc.launcher"
                   }
                 },
                 "oauth_client": [],
