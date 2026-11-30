@@ -1123,7 +1123,11 @@ public class ModMenuOverlay {
         if (adapter != null) {
             adapter.updateMods(filteredMods, favoriteKeys);
         }
-         private boolean matchesActiveFilter(UnifiedMod mod) {
+        updateEmptyState();
+        updateModuleCount();
+    }
+
+    private boolean matchesActiveFilter(UnifiedMod mod) {
         String id = mod.getId();
         switch (activeFilter) {
             case PVP:
@@ -1226,7 +1230,12 @@ public class ModMenuOverlay {
                         || ModIds.SESSION_TIMER.equals(id)
                         || mod.getSource() == UnifiedMod.Source.EXTERNAL;
             case ALL:
-            private int getPromoStringRes(ModuleFilter filter) {
+            default:
+                return true;
+        }
+    }
+
+    private int getPromoStringRes(ModuleFilter filter) {
         switch (filter) {
             case PVP: return R.string.promo_cat_pvp;
             case SURVIVAL: return R.string.promo_cat_survival;
@@ -1237,11 +1246,6 @@ public class ModMenuOverlay {
             case UTILITY: return R.string.promo_cat_utility;
             case ALL:
             default: return R.string.promo_cat_all;
-        }
-    }
-
-    default:
-                return true;
         }
     }
 
