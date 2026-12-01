@@ -114,6 +114,10 @@ public class InbuiltModManager {
         return modId;
     }
 
+    public int getOverlaySize(String modId) {
+        return getOverlayButtonSize(modId);
+    }
+
     public int getOverlayButtonSize(String modId) {
         String key = KEY_OVERLAY_BUTTON_SIZE_PREFIX + modId;
         if (prefs.contains(key)) return prefs.getInt(key, DEFAULT_OVERLAY_BUTTON_SIZE);

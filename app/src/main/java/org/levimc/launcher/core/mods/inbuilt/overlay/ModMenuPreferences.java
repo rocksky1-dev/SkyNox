@@ -3,10 +3,10 @@ package org.levimc.launcher.core.mods.inbuilt.overlay;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-final class ModMenuPreferences {
+public final class ModMenuPreferences {
     private final SharedPreferences prefs;
 
-    ModMenuPreferences(Context context) {
+    public ModMenuPreferences(Context context) {
         prefs = context.getApplicationContext().getSharedPreferences("mod_menu_wind_appearance", Context.MODE_PRIVATE);
     }
 
@@ -15,12 +15,12 @@ final class ModMenuPreferences {
     }
 
     boolean flag(String key, boolean fallback) { return prefs.getBoolean(key, fallback); }
-    void put(String key, int value) { prefs.edit().putInt(key, value).apply(); }
-    void put(String key, boolean value) { prefs.edit().putBoolean(key, value).apply(); }
+    public void put(String key, int value) { prefs.edit().putInt(key, value).apply(); }
+    public void put(String key, boolean value) { prefs.edit().putBoolean(key, value).apply(); }
     int mode() { return number("theme", 1, 0, 2); }
     int accentSource() { return number("accent_source", 0, 0, 1); }
     int customAccent() { return prefs.getInt("accent", 0xFF8B5CF6) | 0xFF000000; }
-    int palette() {
+    public int palette() {
         String id = prefs.getString("palette_id", null);
         if (id != null) {
             for (int i = 0; i < ModMenuTheme.PRESET_IDS.length; i++) {
@@ -36,18 +36,18 @@ final class ModMenuPreferences {
         return migrated;
     }
 
-    void setPalette(int index) {
+    public void setPalette(int index) {
         int selected = ModMenuGeometry.clamp(index, 0, ModMenuTheme.PRESET_IDS.length - 1);
         prefs.edit().putString("palette_id", ModMenuTheme.PRESET_IDS[selected]).remove("palette").apply();
     }
     int elementRadius() { return number("element_radius", 8, 3, 14); }
     int radius() { return number("radius", 18, 6, 24); }
-    int textScale() { return number("text_scale", 100, 85, 135); }
+    public int textScale() { return number("text_scale", 100, 85, 135); }
     int width(boolean compact) { return number(compact ? "list_width" : "width", compact ? 52 : 68, 35, 100); }
     int height() { return number("height", 78, 55, 100); }
     int positionX() { return number("position_x", 500, 0, 1000); }
     int positionY() { return number("position_y", 500, 0, 1000); }
-    int dim() { return number("dim", 24, 0, 60); }
+    public int dim() { return number("dim", 24, 0, 60); }
     int buttonSize() { return number("button_size", 38, 24, 76); }
     int buttonShape() { return number("button_shape", 1, 0, 2); }
     int notificationPosition() { return number("notification_position", 5, 0, 5); }
