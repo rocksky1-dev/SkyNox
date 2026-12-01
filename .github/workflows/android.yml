@@ -108,6 +108,9 @@ jobs:
           ndk-version: r28c
           link-to-sdk: true
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Grant Execute Permission to gradlew
         run: chmod +x ./gradlew
 
