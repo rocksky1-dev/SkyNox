@@ -7,6 +7,7 @@ import android.os.Build
 import org.levimc.launcher.R
 import org.levimc.launcher.core.auth.MsftAccountStore
 import org.levimc.launcher.core.auth.MsftAuthManager
+import org.levimc.launcher.core.auth.storage.XalExporter
 import org.levimc.launcher.core.packages.InstalledPackages
 import org.levimc.launcher.core.packages.PackageService
 import org.levimc.launcher.core.mods.Mod
@@ -64,7 +65,14 @@ object MinecraftRuntimePreparer {
             listener.onProgress(8, context.getString(R.string.ms_login_auth_xbox_device))
             listener.onLog("Preparing Microsoft account")
             try {
+                if (!FeatureSettings.getInstance().isLauncherManagedMcLoginEnabled) {
+                    FeatureSettings.getInstance().setLauncherManagedMcLoginEnabled(true)
+                }
                 val accountState = MsftAuthManager.prepareAccountForLaunch(context.applicationContext)
+                if (accountState == MsftAuthManager.LaunchAccountState.READY || accountState == MsftAuthManager.LaunchAccountState.CACHED_OFFLINE) {
+                    // Ensure XAL files & crypto prefs are exported
+                    XalExporter.exportActiveAccount(context.applicationContext)
+                }
                 when (accountState) {
                     MsftAuthManager.LaunchAccountState.CACHED_OFFLINE -> {
                         listener.onLog(context.getString(R.string.accounts_launch_cached_offline))

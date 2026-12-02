@@ -25,6 +25,10 @@ public class FeatureSettings {
 
     public static void init(Context context) {
         appContext = context.getApplicationContext();
+        FeatureSettings loaded = getInstance();
+        if (appContext.getSharedPreferences("feature_settings", Context.MODE_PRIVATE).getString("settings_json", null) == null) {
+            SettingsStorage.save(appContext, loaded);
+        }
     }
 
     public static FeatureSettings getInstance() {

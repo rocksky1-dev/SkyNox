@@ -32,7 +32,7 @@ public class InbuiltOverlayManager {
     private final List<BaseOverlayButton> overlays = new ArrayList<>();
     private static final String[] KEYBIND_MOD_IDS = {
             ModIds.QUICK_DROP, ModIds.CAMERA_PERSPECTIVE, ModIds.TOGGLE_HUD,
-            ModIds.AUTO_SPRINT, ModIds.ZOOM, ModIds.FPS_DISPLAY, ModIds.UNCAP_FPS, ModIds.CPS_DISPLAY,
+            ModIds.AUTO_SPRINT, ModIds.ZOOM, ModIds.FPS_DISPLAY, ModIds.CPS_DISPLAY,
             ModIds.SNAPLOOK, ModIds.VIRTUAL_CURSOR, ModIds.GYRO,
             ModIds.POJAV_CONTROLS, ModIds.HOTBAR_SLOT
     };
@@ -55,21 +55,6 @@ public class InbuiltOverlayManager {
     private GyroOverlay gyroOverlay;
     private FpsDisplayOverlay fpsDisplayOverlay;
     private CpsDisplayOverlay cpsDisplayOverlay;
-    private KeystrokesOverlay keystrokesOverlay;
-    private SessionTimerOverlay sessionTimerOverlay;
-    private DeviceStatsOverlay deviceStatsOverlay;
-    private MinimapOverlay minimapOverlay;
-    private FreecamOverlay freecamOverlay;
-    private SkyNoxPillOverlay coordinatesHudOverlay;
-    private SkyNoxPillOverlay clockHudOverlay;
-    private SkyNoxPillOverlay stopwatchOverlay;
-    private SkyNoxPillOverlay speedHudOverlay;
-    private SkyNoxPillOverlay pingDisplayOverlay;
-    private SkyNoxPillOverlay resourceWarningsOverlay;
-    private FpsGraphOverlay fpsGraphOverlay;
-    private CustomCrosshairOverlay customCrosshairOverlay;
-    private ArmorHudOverlay armorHudOverlay;
-    private final java.util.Map<String, SkyNoxPillOverlay> skyNoxPillOverlays = new java.util.LinkedHashMap<>();
     private ModMenuButton modMenuButton;
     private ModMenuOverlay modMenuOverlay;
     private boolean modMenuOpenedFromButton;
@@ -103,18 +88,6 @@ public class InbuiltOverlayManager {
 
     public static InbuiltOverlayManager getInstance() {
         return instance;
-    }
-
-    public void onKeystrokesKey(int keyCode, boolean down) {
-        if (keystrokesOverlay != null) keystrokesOverlay.onKeyInput(keyCode, down);
-    }
-
-    public void onKeystrokesMouse(int button, boolean down) {
-        if (keystrokesOverlay != null) keystrokesOverlay.onMouseButtonInput(button, down);
-    }
-
-    public void onKeystrokesTouch(MotionEvent event) {
-        if (keystrokesOverlay != null) keystrokesOverlay.onTouchAction(event);
     }
 
     private ModMenuOverlay getOrCreateModMenuOverlay() {
@@ -206,7 +179,6 @@ public class InbuiltOverlayManager {
         modActiveStates.put(ModIds.CHICK_PET, false);
         modActiveStates.put(ModIds.ZOOM, false);
         modActiveStates.put(ModIds.FPS_DISPLAY, false);
-        modActiveStates.put(ModIds.UNCAP_FPS, false);
         modActiveStates.put(ModIds.CPS_DISPLAY, false);
         modActiveStates.put(ModIds.SNAPLOOK, false);
         modActiveStates.put(ModIds.VIRTUAL_CURSOR, false);
@@ -214,60 +186,6 @@ public class InbuiltOverlayManager {
         modActiveStates.put(ModIds.POJAV_CONTROLS, false);
         modActiveStates.put(ModIds.MORE_BUTTONS, false);
         modActiveStates.put(ModIds.HOTBAR_SLOT, false);
-        modActiveStates.put(ModIds.KEYSTROKES, false);
-        modActiveStates.put(ModIds.FPS_BOOST, false);
-        modActiveStates.put(ModIds.FULLBRIGHT, false);
-        modActiveStates.put(ModIds.NO_VIEW_BOBBING, false);
-        modActiveStates.put(ModIds.SESSION_TIMER, false);
-        modActiveStates.put(ModIds.DEVICE_STATS, false);
-        modActiveStates.put(ModIds.MOTION_BLUR, false);
-        modActiveStates.put(ModIds.NO_HURT_CAM, false);
-        modActiveStates.put(ModIds.FREECAM, false);
-        modActiveStates.put(ModIds.MINIMAP, false);
-        modActiveStates.put(ModIds.COORDINATES_HUD, false);
-        modActiveStates.put(ModIds.CLOCK_HUD, false);
-        modActiveStates.put(ModIds.STOPWATCH, false);
-        modActiveStates.put(ModIds.SPEED_HUD, false);
-        modActiveStates.put(ModIds.FPS_GRAPH, false);
-        modActiveStates.put(ModIds.PING_DISPLAY, false);
-        modActiveStates.put(ModIds.RESOURCE_WARNINGS, false);
-        modActiveStates.put(ModIds.CUSTOM_CROSSHAIR, false);
-        modActiveStates.put(ModIds.LOW_GRAPHICS, false);
-        modActiveStates.put(ModIds.PARTICLE_OPTIMIZER, false);
-        modActiveStates.put(ModIds.ARMOR_HUD, false);
-        modActiveStates.put(ModIds.SKYNOX_NAMETAG, false);
-        modActiveStates.put(ModIds.NAMETAG_SHADOW, false);
-        modActiveStates.put(ModIds.CUSTOM_NAME_COLOR, false);
-        modActiveStates.put(ModIds.TARGET_HUD, false);
-        modActiveStates.put(ModIds.COMBO_COUNTER, false);
-        modActiveStates.put(ModIds.HIT_ANIMATION, false);
-        modActiveStates.put(ModIds.TOTEM_COUNTER, false);
-        modActiveStates.put(ModIds.DIRECTION_HUD, false);
-        modActiveStates.put(ModIds.BIOME_HUD, false);
-        modActiveStates.put(ModIds.POTION_HUD, false);
-        modActiveStates.put(ModIds.INVENTORY_HUD, false);
-        modActiveStates.put(ModIds.ITEM_COOLDOWN, false);
-        modActiveStates.put(ModIds.FRAME_TIME, false);
-        modActiveStates.put(ModIds.PERFORMANCE_MONITOR, false);
-        modActiveStates.put(ModIds.ANIMATION_OPTIMIZER, false);
-        modActiveStates.put(ModIds.CUSTOM_PARTICLES, false);
-        modActiveStates.put(ModIds.HIT_COLOR, false);
-        modActiveStates.put(ModIds.BLOCK_OUTLINE, false);
-        modActiveStates.put(ModIds.CUSTOM_SKY, false);
-        modActiveStates.put(ModIds.CUSTOM_FOG, false);
-        modActiveStates.put(ModIds.TIME_CHANGER, false);
-        modActiveStates.put(ModIds.DAMAGE_INDICATOR, false);
-        modActiveStates.put(ModIds.HUD_EDITOR, false);
-        modActiveStates.put(ModIds.UI_SCALE, false);
-        modActiveStates.put(ModIds.CUSTOM_THEME, false);
-        modActiveStates.put(ModIds.COLOR_PICKER, false);
-        modActiveStates.put(ModIds.BLUR_EFFECT, false);
-        modActiveStates.put(ModIds.CUSTOM_NOTIFICATIONS, false);
-        modActiveStates.put(ModIds.MODULE_SEARCH, false);
-        modActiveStates.put(ModIds.PROFILE_MANAGER, false);
-        modActiveStates.put(ModIds.ARROW_COUNTER, false);
-        modActiveStates.put(ModIds.TOGGLE_SOUNDS, false);
-        modActiveStates.put(ModIds.RESET_LAYOUT, false);
 
         modPositionMap.put(ModIds.QUICK_DROP, nextY + SPACING);
         modPositionMap.put(ModIds.CAMERA_PERSPECTIVE, nextY + SPACING * 2);
@@ -297,7 +215,6 @@ public class InbuiltOverlayManager {
         restorePersistedInbuiltModState(manager, ModIds.CHICK_PET);
         restorePersistedInbuiltModState(manager, ModIds.ZOOM);
         restorePersistedInbuiltModState(manager, ModIds.FPS_DISPLAY);
-        restorePersistedInbuiltModState(manager, ModIds.UNCAP_FPS);
         restorePersistedInbuiltModState(manager, ModIds.CPS_DISPLAY);
         restorePersistedInbuiltModState(manager, ModIds.SNAPLOOK);
         restorePersistedInbuiltModState(manager, ModIds.VIRTUAL_CURSOR);
@@ -305,122 +222,11 @@ public class InbuiltOverlayManager {
         restorePersistedInbuiltModState(manager, ModIds.POJAV_CONTROLS);
         restorePersistedInbuiltModState(manager, ModIds.MORE_BUTTONS);
         restorePersistedInbuiltModState(manager, ModIds.HOTBAR_SLOT);
-        restorePersistedInbuiltModState(manager, ModIds.KEYSTROKES);
-        restorePersistedInbuiltModState(manager, ModIds.FPS_BOOST);
-        restorePersistedInbuiltModState(manager, ModIds.FULLBRIGHT);
-        restorePersistedInbuiltModState(manager, ModIds.NO_VIEW_BOBBING);
-        restorePersistedInbuiltModState(manager, ModIds.SESSION_TIMER);
-        restorePersistedInbuiltModState(manager, ModIds.DEVICE_STATS);
-        restorePersistedInbuiltModState(manager, ModIds.MOTION_BLUR);
-        restorePersistedInbuiltModState(manager, ModIds.NO_HURT_CAM);
-        restorePersistedInbuiltModState(manager, ModIds.FREECAM);
-        restorePersistedInbuiltModState(manager, ModIds.MINIMAP);
-        restorePersistedInbuiltModState(manager, ModIds.COORDINATES_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.CLOCK_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.STOPWATCH);
-        restorePersistedInbuiltModState(manager, ModIds.SPEED_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.FPS_GRAPH);
-        restorePersistedInbuiltModState(manager, ModIds.PING_DISPLAY);
-        restorePersistedInbuiltModState(manager, ModIds.RESOURCE_WARNINGS);
-        restorePersistedInbuiltModState(manager, ModIds.CUSTOM_CROSSHAIR);
-        restorePersistedInbuiltModState(manager, ModIds.LOW_GRAPHICS);
-        restorePersistedInbuiltModState(manager, ModIds.PARTICLE_OPTIMIZER);
-        restorePersistedInbuiltModState(manager, ModIds.ARMOR_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.SKYNOX_NAMETAG);
-        restorePersistedInbuiltModState(manager, ModIds.NAMETAG_SHADOW);
-        restorePersistedInbuiltModState(manager, ModIds.CUSTOM_NAME_COLOR);
-        restorePersistedInbuiltModState(manager, ModIds.TARGET_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.COMBO_COUNTER);
-        restorePersistedInbuiltModState(manager, ModIds.HIT_ANIMATION);
-        restorePersistedInbuiltModState(manager, ModIds.TOTEM_COUNTER);
-        restorePersistedInbuiltModState(manager, ModIds.DIRECTION_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.BIOME_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.POTION_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.INVENTORY_HUD);
-        restorePersistedInbuiltModState(manager, ModIds.ITEM_COOLDOWN);
-        restorePersistedInbuiltModState(manager, ModIds.FRAME_TIME);
-        restorePersistedInbuiltModState(manager, ModIds.PERFORMANCE_MONITOR);
-        restorePersistedInbuiltModState(manager, ModIds.ANIMATION_OPTIMIZER);
-        restorePersistedInbuiltModState(manager, ModIds.CUSTOM_PARTICLES);
-        restorePersistedInbuiltModState(manager, ModIds.HIT_COLOR);
-        restorePersistedInbuiltModState(manager, ModIds.BLOCK_OUTLINE);
-        restorePersistedInbuiltModState(manager, ModIds.CUSTOM_SKY);
-        restorePersistedInbuiltModState(manager, ModIds.CUSTOM_FOG);
-        restorePersistedInbuiltModState(manager, ModIds.TIME_CHANGER);
-        restorePersistedInbuiltModState(manager, ModIds.DAMAGE_INDICATOR);
-        restorePersistedInbuiltModState(manager, ModIds.HUD_EDITOR);
-        restorePersistedInbuiltModState(manager, ModIds.UI_SCALE);
-        restorePersistedInbuiltModState(manager, ModIds.CUSTOM_THEME);
-        restorePersistedInbuiltModState(manager, ModIds.COLOR_PICKER);
-        restorePersistedInbuiltModState(manager, ModIds.BLUR_EFFECT);
-        restorePersistedInbuiltModState(manager, ModIds.CUSTOM_NOTIFICATIONS);
-        restorePersistedInbuiltModState(manager, ModIds.MODULE_SEARCH);
-        restorePersistedInbuiltModState(manager, ModIds.PROFILE_MANAGER);
-        restorePersistedInbuiltModState(manager, ModIds.ARROW_COUNTER);
-        restorePersistedInbuiltModState(manager, ModIds.TOGGLE_SOUNDS);
-        restorePersistedInbuiltModState(manager, ModIds.RESET_LAYOUT);
 
         modMenuButton = new ModMenuButton(activity);
         modMenuButton.show(START_X, nextY);
         refreshExternalButtons();
         refreshRuntimeVisibility();
-    }
-
-
-    private void showSkyNoxPill(String modId, int savedX, int savedY) {
-        if (skyNoxPillOverlays.containsKey(modId)) return;
-        SkyNoxPillOverlay pill = null;
-        switch (modId) {
-            case ModIds.DIRECTION_HUD: pill = SkyNoxPillWidgets.createDirectionHud(activity); break;
-            case ModIds.BIOME_HUD: pill = SkyNoxPillWidgets.createBiomeHud(activity); break;
-            case ModIds.POTION_HUD: pill = SkyNoxPillWidgets.createPotionHud(activity); break;
-            case ModIds.INVENTORY_HUD: pill = SkyNoxPillWidgets.createInventoryHud(activity); break;
-            case ModIds.ITEM_COOLDOWN: pill = SkyNoxPillWidgets.createItemCooldown(activity); break;
-            case ModIds.TARGET_HUD: pill = SkyNoxPillWidgets.createTargetHud(activity); break;
-            case ModIds.COMBO_COUNTER: pill = SkyNoxPillWidgets.createComboCounter(activity); break;
-            case ModIds.TOTEM_COUNTER: pill = SkyNoxPillWidgets.createTotemCounter(activity); break;
-            case ModIds.ARROW_COUNTER: pill = SkyNoxPillWidgets.createArrowCounter(activity); break;
-            case ModIds.FRAME_TIME: pill = SkyNoxPillWidgets.createFrameTime(activity); break;
-            case ModIds.PERFORMANCE_MONITOR: pill = SkyNoxPillWidgets.createPerformanceMonitor(activity); break;
-            case ModIds.DAMAGE_INDICATOR: pill = SkyNoxPillWidgets.createDamageIndicator(activity); break;
-            case ModIds.SKYNOX_NAMETAG: pill = SkyNoxPillWidgets.createSkyNoxNametag(activity); break;
-            default: break;
-        }
-        if (pill != null) {
-            skyNoxPillOverlays.put(modId, pill);
-            pill.show(savedX, savedY);
-        }
-    }
-
-    private void refreshPill(String modId) {
-        SkyNoxPillOverlay pill = skyNoxPillOverlays.get(modId);
-        if (pill != null) {
-            pill.refreshAppearance();
-        }
-    }
-
-    public void refreshSkyNoxModAppearance(String modId) {
-        if (ModIds.CUSTOM_CROSSHAIR.equals(modId) && customCrosshairOverlay != null) {
-            customCrosshairOverlay.refreshAppearance();
-            return;
-        }
-        if (ModIds.ARMOR_HUD.equals(modId) && armorHudOverlay != null) {
-            armorHudOverlay.refreshAppearance();
-            return;
-        }
-        if (ModIds.NAMETAG_SHADOW.equals(modId) || ModIds.CUSTOM_NAME_COLOR.equals(modId)) {
-            refreshPill(ModIds.SKYNOX_NAMETAG);
-            return;
-        }
-        refreshPill(modId);
-    }
-
-    public void reloadActiveProfile() {
-        InbuiltModManager mgr = InbuiltModManager.getInstance(activity);
-        for (String id : new java.util.ArrayList<>(modActiveStates.keySet())) {
-            boolean shouldEnable = mgr.resolveInbuiltModEnabled(id, false);
-            handleModToggle(id, shouldEnable);
-        }
     }
 
     private void restorePersistedInbuiltModState(InbuiltModManager manager, String modId) {
@@ -539,36 +345,6 @@ public class InbuiltOverlayManager {
                     fpsDisplayOverlay.show(savedX, savedY);
                 }
                 break;
-            case ModIds.UNCAP_FPS:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.UncapFpsController.apply(activity, true);
-                break;
-            case ModIds.FPS_BOOST:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyFpsBoost(activity, true);
-                break;
-            case ModIds.FULLBRIGHT:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyFullbright(activity, true);
-                break;
-            case ModIds.NO_VIEW_BOBBING:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyNoViewBobbing(activity, true);
-                break;
-            case ModIds.KEYSTROKES:
-                if (keystrokesOverlay == null) {
-                    keystrokesOverlay = new KeystrokesOverlay(activity);
-                    keystrokesOverlay.show(savedX, savedY);
-                }
-                break;
-            case ModIds.SESSION_TIMER:
-                if (sessionTimerOverlay == null) {
-                    sessionTimerOverlay = new SessionTimerOverlay(activity);
-                    sessionTimerOverlay.show(savedX, savedY);
-                }
-                break;
-            case ModIds.DEVICE_STATS:
-                if (deviceStatsOverlay == null) {
-                    deviceStatsOverlay = new DeviceStatsOverlay(activity);
-                    deviceStatsOverlay.show(savedX, savedY);
-                }
-                break;
             case ModIds.CPS_DISPLAY:
                 if (cpsDisplayOverlay == null) {
                     cpsDisplayOverlay = new CpsDisplayOverlay(activity);
@@ -592,57 +368,6 @@ public class InbuiltOverlayManager {
                 gyroOverlay.show(savedX, savedY);
                 overlays.add(gyroOverlay);
                 modOverlayMap.put(modId, gyroOverlay);
-                break;
-            case ModIds.ARMOR_HUD:
-                if (armorHudOverlay == null) {
-                    armorHudOverlay = new ArmorHudOverlay(activity);
-                    armorHudOverlay.show(savedX, savedY);
-                }
-                break;
-            case ModIds.DIRECTION_HUD:
-            case ModIds.BIOME_HUD:
-            case ModIds.POTION_HUD:
-            case ModIds.INVENTORY_HUD:
-            case ModIds.ITEM_COOLDOWN:
-            case ModIds.TARGET_HUD:
-            case ModIds.COMBO_COUNTER:
-            case ModIds.TOTEM_COUNTER:
-            case ModIds.ARROW_COUNTER:
-            case ModIds.FRAME_TIME:
-            case ModIds.PERFORMANCE_MONITOR:
-            case ModIds.DAMAGE_INDICATOR:
-            case ModIds.SKYNOX_NAMETAG:
-                showSkyNoxPill(modId, savedX, savedY);
-                break;
-            case ModIds.NAMETAG_SHADOW:
-            case ModIds.CUSTOM_NAME_COLOR:
-                refreshPill(ModIds.SKYNOX_NAMETAG);
-                break;
-            case ModIds.ANIMATION_OPTIMIZER:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyAnimationOptimizer(activity, true);
-                break;
-            case ModIds.CUSTOM_PARTICLES:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyCustomParticles(
-                        activity, true, InbuiltModManager.getInstance(activity).getModInt(ModIds.CUSTOM_PARTICLES, "particle_density", 150));
-                break;
-            case ModIds.CUSTOM_SKY:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyCustomSky(
-                        activity, true,
-                        InbuiltModManager.getInstance(activity).getModBool(ModIds.CUSTOM_SKY, "sky_stars", true),
-                        InbuiltModManager.getInstance(activity).getModBool(ModIds.CUSTOM_SKY, "sky_clouds", true));
-                break;
-            case ModIds.CUSTOM_FOG:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyCustomFog(
-                        activity, true, InbuiltModManager.getInstance(activity).getModInt(ModIds.CUSTOM_FOG, "fog_distance", 12));
-                break;
-            case ModIds.BLOCK_OUTLINE:
-                org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyBlockOutline(activity, true);
-                break;
-            case ModIds.TOGGLE_SOUNDS:
-                InbuiltModManager.getInstance(activity).setToggleSoundsEnabled(true);
-                break;
-            case ModIds.RESET_LAYOUT:
-                InbuiltModManager.getInstance(activity).resetAllOverlayLayouts();
                 break;
             case ModIds.MORE_BUTTONS:
                 refreshMoreButtons();
@@ -701,130 +426,6 @@ public class InbuiltOverlayManager {
             }
             return;
         }
-
-        if (modId.equals(ModIds.UNCAP_FPS)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.UncapFpsController.apply(activity, false);
-            return;
-        }
-        if (modId.equals(ModIds.FPS_BOOST)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyFpsBoost(activity, false);
-            return;
-        }
-        if (modId.equals(ModIds.FULLBRIGHT)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyFullbright(activity, false);
-            return;
-        }
-        if (modId.equals(ModIds.NO_VIEW_BOBBING)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyNoViewBobbing(activity, false);
-            return;
-        }
-        if (modId.equals(ModIds.KEYSTROKES)) {
-            if (keystrokesOverlay != null) { keystrokesOverlay.hide(); keystrokesOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.SESSION_TIMER)) {
-            if (sessionTimerOverlay != null) { sessionTimerOverlay.hide(); sessionTimerOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.DEVICE_STATS)) {
-            if (deviceStatsOverlay != null) { deviceStatsOverlay.hide(); deviceStatsOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.MOTION_BLUR)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative.setMotionBlur(false, 0.42f);
-            return;
-        }
-        if (modId.equals(ModIds.NO_HURT_CAM)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative.setNoHurtCam(false);
-            return;
-        }
-        if (modId.equals(ModIds.FREECAM)) {
-            if (freecamOverlay != null) { freecamOverlay.hide(); freecamOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.MINIMAP)) {
-            if (minimapOverlay != null) { minimapOverlay.hide(); minimapOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.COORDINATES_HUD)) {
-            if (coordinatesHudOverlay != null) { coordinatesHudOverlay.hide(); coordinatesHudOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.CLOCK_HUD)) {
-            if (clockHudOverlay != null) { clockHudOverlay.hide(); clockHudOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.STOPWATCH)) {
-            if (stopwatchOverlay != null) { stopwatchOverlay.hide(); stopwatchOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.SPEED_HUD)) {
-            if (speedHudOverlay != null) { speedHudOverlay.hide(); speedHudOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.FPS_GRAPH)) {
-            if (fpsGraphOverlay != null) { fpsGraphOverlay.hide(); fpsGraphOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.PING_DISPLAY)) {
-            if (pingDisplayOverlay != null) { pingDisplayOverlay.hide(); pingDisplayOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.RESOURCE_WARNINGS)) {
-            if (resourceWarningsOverlay != null) { resourceWarningsOverlay.hide(); resourceWarningsOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.CUSTOM_CROSSHAIR)) {
-            if (customCrosshairOverlay != null) { customCrosshairOverlay.hide(); customCrosshairOverlay = null; }
-            return;
-        }
-        if (modId.equals(ModIds.LOW_GRAPHICS)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyLowGraphics(activity, false);
-            return;
-        }
-        if (modId.equals(ModIds.PARTICLE_OPTIMIZER)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyParticleOptimizer(activity, false);
-            return;
-        }
-        if (modId.equals(ModIds.ARMOR_HUD)) {
-            if (armorHudOverlay != null) { armorHudOverlay.hide(); armorHudOverlay = null; }
-            return;
-        }
-        if (skyNoxPillOverlays.containsKey(modId)) {
-            SkyNoxPillOverlay pill = skyNoxPillOverlays.remove(modId);
-            if (pill != null) pill.hide();
-            return;
-        }
-        if (modId.equals(ModIds.NAMETAG_SHADOW) || modId.equals(ModIds.CUSTOM_NAME_COLOR)) {
-            refreshPill(ModIds.SKYNOX_NAMETAG);
-            return;
-        }
-        if (modId.equals(ModIds.ANIMATION_OPTIMIZER)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyAnimationOptimizer(activity, false);
-            return;
-        }
-        if (modId.equals(ModIds.CUSTOM_PARTICLES)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyCustomParticles(activity, false, 100);
-            return;
-        }
-        if (modId.equals(ModIds.CUSTOM_SKY)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyCustomSky(activity, false, true, true);
-            return;
-        }
-        if (modId.equals(ModIds.CUSTOM_FOG)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyCustomFog(activity, false, 12);
-            return;
-        }
-        if (modId.equals(ModIds.BLOCK_OUTLINE)) {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxEngineController.applyBlockOutline(activity, false);
-            return;
-        }
-        if (modId.equals(ModIds.TOGGLE_SOUNDS)) {
-            InbuiltModManager.getInstance(activity).setToggleSoundsEnabled(false);
-            return;
-        }
-
-
 
         if (modId.equals(ModIds.CPS_DISPLAY)) {
             if (cpsDisplayOverlay != null) {
@@ -1151,9 +752,6 @@ public class InbuiltOverlayManager {
             cpsDisplayOverlay.hide();
             cpsDisplayOverlay = null;
         }
-        if (keystrokesOverlay != null) { keystrokesOverlay.hide(); keystrokesOverlay = null; }
-        if (sessionTimerOverlay != null) { sessionTimerOverlay.hide(); sessionTimerOverlay = null; }
-        if (deviceStatsOverlay != null) { deviceStatsOverlay.hide(); deviceStatsOverlay = null; }
         if (snaplookOverlay != null) {
             snaplookOverlay.hide();
             snaplookOverlay = null;
@@ -1332,42 +930,6 @@ public class InbuiltOverlayManager {
         }
         if (modId.equals(ModIds.CPS_DISPLAY) && cpsDisplayOverlay != null) {
             cpsDisplayOverlay.applyConfigurationChanges();
-        }
-        if (modId.equals(ModIds.KEYSTROKES) && keystrokesOverlay != null) {
-            keystrokesOverlay.applyOpacity(); keystrokesOverlay.applySize(); keystrokesOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.SESSION_TIMER) && sessionTimerOverlay != null) {
-            sessionTimerOverlay.applyOpacity(); sessionTimerOverlay.applySize(); sessionTimerOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.DEVICE_STATS) && deviceStatsOverlay != null) {
-            deviceStatsOverlay.applyOpacity(); deviceStatsOverlay.applySize(); deviceStatsOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.FREECAM) && freecamOverlay != null) {
-            freecamOverlay.applyOpacity(); freecamOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.MINIMAP) && minimapOverlay != null) {
-            minimapOverlay.applyOpacity(); minimapOverlay.applySize(); minimapOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.COORDINATES_HUD) && coordinatesHudOverlay != null) {
-            coordinatesHudOverlay.applyOpacity(); coordinatesHudOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.CLOCK_HUD) && clockHudOverlay != null) {
-            clockHudOverlay.applyOpacity(); clockHudOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.STOPWATCH) && stopwatchOverlay != null) {
-            stopwatchOverlay.applyOpacity(); stopwatchOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.SPEED_HUD) && speedHudOverlay != null) {
-            speedHudOverlay.applyOpacity(); speedHudOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.FPS_GRAPH) && fpsGraphOverlay != null) {
-            fpsGraphOverlay.applyOpacity(); fpsGraphOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.PING_DISPLAY) && pingDisplayOverlay != null) {
-            pingDisplayOverlay.applyOpacity(); pingDisplayOverlay.updateLockState();
-        }
-        if (modId.equals(ModIds.RESOURCE_WARNINGS) && resourceWarningsOverlay != null) {
-            resourceWarningsOverlay.applyOpacity(); resourceWarningsOverlay.updateLockState();
         }
         if (modId.equals(ModIds.MORE_BUTTONS)) {
             refreshMoreButtons();
@@ -1591,9 +1153,6 @@ public class InbuiltOverlayManager {
         if (hudOverlay != null) hudOverlay.setRuntimeActive(active);
         if (fpsDisplayOverlay != null) fpsDisplayOverlay.setRuntimeActive(active);
         if (cpsDisplayOverlay != null) cpsDisplayOverlay.setRuntimeActive(active);
-        if (keystrokesOverlay != null) keystrokesOverlay.setRuntimeActive(active);
-        if (sessionTimerOverlay != null) sessionTimerOverlay.setRuntimeActive(active);
-        if (deviceStatsOverlay != null) deviceStatsOverlay.setRuntimeActive(active);
         if (chickPetOverlay != null) chickPetOverlay.setRuntimeActive(active);
         if (gyroOverlay != null) gyroOverlay.setRuntimeActive(active);
         if (!active) {
@@ -1650,9 +1209,6 @@ public class InbuiltOverlayManager {
         }
         stateHash = 31L * stateHash + (fpsDisplayOverlay == null ? 0L : System.identityHashCode(fpsDisplayOverlay));
         stateHash = 31L * stateHash + (cpsDisplayOverlay == null ? 0L : System.identityHashCode(cpsDisplayOverlay));
-        stateHash = 31L * stateHash + (keystrokesOverlay == null ? 0L : System.identityHashCode(keystrokesOverlay));
-        stateHash = 31L * stateHash + (sessionTimerOverlay == null ? 0L : System.identityHashCode(sessionTimerOverlay));
-        stateHash = 31L * stateHash + (deviceStatsOverlay == null ? 0L : System.identityHashCode(deviceStatsOverlay));
         stateHash = 31L * stateHash + (chickPetOverlay == null ? 0L : System.identityHashCode(chickPetOverlay));
         stateHash = 31L * stateHash + (modMenuButton == null ? 0L : System.identityHashCode(modMenuButton));
         stateHash = 31L * stateHash + (hudOverlay == null ? 0L : System.identityHashCode(hudOverlay));
@@ -1718,84 +1274,6 @@ public class InbuiltOverlayManager {
                         ? android.view.View.VISIBLE
                         : android.view.View.GONE;
                 cpsDisplayOverlay.setVisibility(visibility);
-            }
-            if (keystrokesOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.KEYSTROKES))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                keystrokesOverlay.setVisibility(visibility);
-            }
-            if (sessionTimerOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.SESSION_TIMER))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                sessionTimerOverlay.setVisibility(visibility);
-            }
-            if (deviceStatsOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.DEVICE_STATS))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                deviceStatsOverlay.setVisibility(visibility);
-            }
-            if (freecamOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.FREECAM))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                freecamOverlay.setVisibility(visibility);
-            }
-            if (minimapOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.MINIMAP))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                minimapOverlay.setVisibility(visibility);
-            }
-            if (coordinatesHudOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.COORDINATES_HUD))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                coordinatesHudOverlay.setVisibility(visibility);
-            }
-            if (clockHudOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.CLOCK_HUD))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                clockHudOverlay.setVisibility(visibility);
-            }
-            if (stopwatchOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.STOPWATCH))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                stopwatchOverlay.setVisibility(visibility);
-            }
-            if (speedHudOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.SPEED_HUD))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                speedHudOverlay.setVisibility(visibility);
-            }
-            if (fpsGraphOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.FPS_GRAPH))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                fpsGraphOverlay.setVisibility(visibility);
-            }
-            if (pingDisplayOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.PING_DISPLAY))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                pingDisplayOverlay.setVisibility(visibility);
-            }
-            if (resourceWarningsOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.RESOURCE_WARNINGS))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                resourceWarningsOverlay.setVisibility(visibility);
-            }
-            if (armorHudOverlay != null) {
-                int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(ModIds.ARMOR_HUD))
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                armorHudOverlay.setVisibility(visibility);
-            }
-            for (java.util.Map.Entry<String, SkyNoxPillOverlay> entry : skyNoxPillOverlays.entrySet()) {
-                SkyNoxPillOverlay pill = entry.getValue();
-                if (pill != null) {
-                    int visibility = !hideLauncherOverlays && (inbuiltVisible || manager.isOverlayShowEverywhere(entry.getKey()))
-                            ? android.view.View.VISIBLE : android.view.View.GONE;
-                    pill.setVisibility(visibility);
-                }
-            }
-            if (customCrosshairOverlay != null) {
-                int visibility = !hideLauncherOverlays && inbuiltVisible
-                        ? android.view.View.VISIBLE : android.view.View.GONE;
-                customCrosshairOverlay.setVisibility(visibility);
             }
         });
     }

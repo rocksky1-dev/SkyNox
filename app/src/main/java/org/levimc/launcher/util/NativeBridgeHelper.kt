@@ -137,15 +137,19 @@ object NativeBridgeHelper {
     @JvmStatic
     fun isLauncherManagedLoginEnabled(): Boolean {
         return try {
+            val ctx = getAppContext()
+            if (org.levimc.launcher.core.auth.MsftAccountStore.getActive(ctx) != null) {
+                return true
+            }
             val json = getString("feature_settings", "settings_json", null)
             if (!json.isNullOrEmpty()) {
                 val obj = JSONObject(json)
                 obj.optBoolean("launcherManagedMcLoginEnabled", true)
             } else {
-                false
+                true
             }
         } catch (t: Throwable) {
-            false
+            true
         }
     }
 

@@ -10,8 +10,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
-import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -36,8 +34,7 @@ public final class SkyNoxPackInstaller {
 
     public static void sync(Context context, File... gameDataDirs) {
         if (context == null || gameDataDirs == null) return;
-        boolean hideVanillaCrosshair = InbuiltModManager.getInstance(context)
-                .resolveInbuiltModEnabled(ModIds.CUSTOM_CROSSHAIR, false);
+        boolean hideVanillaCrosshair = false;
 
         for (File gameDataDir : gameDataDirs) {
             if (gameDataDir == null) continue;

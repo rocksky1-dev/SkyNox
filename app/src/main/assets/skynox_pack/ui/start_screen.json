@@ -1,25 +1,70 @@
 {
   "namespace": "start",
+  "skynox_bg_pan_right": {
+    "anim_type": "offset",
+    "easing": "in_out_sine",
+    "duration": 18.0,
+    "from": [-20, 0],
+    "to": [20, 0],
+    "next": "@start.skynox_bg_pan_left"
+  },
+  "skynox_bg_pan_left": {
+    "anim_type": "offset",
+    "easing": "in_out_sine",
+    "duration": 18.0,
+    "from": [20, 0],
+    "to": [-20, 0],
+    "next": "@start.skynox_bg_pan_right"
+  },
+  "skynox_shader_backdrop": {
+    "type": "image",
+    "texture": "textures/ui/skynox_shader_bg",
+    "fill": true,
+    "size": ["112%", "112%"],
+    "offset": "@start.skynox_bg_pan_right",
+    "layer": -25
+  },
   "skynox_logo_float_up": {
     "anim_type": "offset",
     "easing": "in_out_sine",
     "duration": 2.4,
     "from": [0, 0],
-    "to": [0, -4],
+    "to": [0, -5],
     "next": "@start.skynox_logo_float_down"
   },
   "skynox_logo_float_down": {
     "anim_type": "offset",
     "easing": "in_out_sine",
     "duration": 2.4,
-    "from": [0, -4],
+    "from": [0, -5],
     "to": [0, 0],
     "next": "@start.skynox_logo_float_up"
   },
+  "start_screen": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          { "skynox_shader_bg@start.skynox_shader_backdrop": {} }
+        ]
+      }
+    ]
+  },
+  "title_panel": {
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [0, 14]
+  },
   "title_panel/title_image": {
-    "texture": "textures/ui/title",
-    "size": [245, 76],
+    "texture": "textures/ui/skynox_real_logo",
+    "size": [84, 84],
     "offset": "@start.skynox_logo_float_up"
+  },
+  "main_buttons_panel": {
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "offset": [0, 26]
   },
   "play_button@common_buttons.light_text_button": {
     "$default_button_texture": "textures/ui/skynox_play_default",
@@ -28,21 +73,54 @@
     "$button_text": "menu.play",
     "$default_text_color": [1.0, 1.0, 1.0],
     "$hover_text_color": [1.0, 1.0, 1.0],
-    "$pressed_text_color": [0.85, 0.95, 1.0]
+    "$pressed_text_color": [1.0, 0.90, 0.94]
   },
   "settings_button@common_buttons.light_text_button": {
     "$default_button_texture": "textures/ui/button_borderless_light",
     "$hover_button_texture": "textures/ui/button_borderless_lighthover",
-    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed"
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed",
+    "$default_text_color": [1.0, 1.0, 1.0],
+    "$hover_text_color": [1.0, 1.0, 1.0],
+    "$pressed_text_color": [1.0, 0.85, 0.90]
   },
   "realms_button@common_buttons.light_text_button": {
     "$default_button_texture": "textures/ui/button_borderless_light",
     "$hover_button_texture": "textures/ui/button_borderless_lighthover",
-    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed"
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed",
+    "$default_text_color": [1.0, 1.0, 1.0],
+    "$hover_text_color": [1.0, 1.0, 1.0],
+    "$pressed_text_color": [1.0, 0.85, 0.90]
   },
   "store_button@common_buttons.light_text_button": {
     "$default_button_texture": "textures/ui/button_borderless_light",
     "$hover_button_texture": "textures/ui/button_borderless_lighthover",
-    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed"
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed",
+    "$default_text_color": [1.0, 1.0, 1.0],
+    "$hover_text_color": [1.0, 1.0, 1.0],
+    "$pressed_text_color": [1.0, 0.85, 0.90]
+  },
+  "dressing_room_button@common_buttons.light_text_button": {
+    "$default_button_texture": "textures/ui/button_borderless_light",
+    "$hover_button_texture": "textures/ui/button_borderless_lighthover",
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed",
+    "$default_text_color": [1.0, 1.0, 1.0],
+    "$hover_text_color": [1.0, 1.0, 1.0],
+    "$pressed_text_color": [1.0, 0.85, 0.90]
+  },
+  "profile_button@common_buttons.light_text_button": {
+    "$default_button_texture": "textures/ui/button_borderless_light",
+    "$hover_button_texture": "textures/ui/button_borderless_lighthover",
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed",
+    "$default_text_color": [1.0, 1.0, 1.0],
+    "$hover_text_color": [1.0, 1.0, 1.0],
+    "$pressed_text_color": [1.0, 0.85, 0.90]
+  },
+  "signin_button@common_buttons.light_text_button": {
+    "$default_button_texture": "textures/ui/button_borderless_light",
+    "$hover_button_texture": "textures/ui/button_borderless_lighthover",
+    "$pressed_button_texture": "textures/ui/button_borderless_lightpressed",
+    "$default_text_color": [1.0, 1.0, 1.0],
+    "$hover_text_color": [1.0, 1.0, 1.0],
+    "$pressed_text_color": [1.0, 0.85, 0.90]
   }
 }

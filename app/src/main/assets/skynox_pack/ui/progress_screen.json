@@ -3,17 +3,17 @@
   "skynox_pulse_anim": {
     "anim_type": "alpha",
     "easing": "in_out_sine",
-    "duration": 1.6,
-    "from": 0.88,
+    "duration": 1.5,
+    "from": 0.85,
     "to": 1.0,
     "next": "@progress.skynox_pulse_anim_back"
   },
   "skynox_pulse_anim_back": {
     "anim_type": "alpha",
     "easing": "in_out_sine",
-    "duration": 1.6,
+    "duration": 1.5,
     "from": 1.0,
-    "to": 0.88,
+    "to": 0.85,
     "next": "@progress.skynox_pulse_anim"
   },
   "skynox_loading_backdrop": {
@@ -21,42 +21,54 @@
     "texture": "textures/ui/skynox_loading_bg",
     "fill": true,
     "size": ["100%", "100%"],
-    "layer": -10
+    "layer": -20
   },
   "skynox_loading_title": {
     "type": "image",
-    "texture": "textures/ui/title",
-    "size": [260, 82],
+    "texture": "textures/ui/skynox_real_logo",
+    "size": [78, 78],
     "anchor_from": "center",
     "anchor_to": "center",
-    "offset": [0, -34],
+    "offset": [0, -64],
     "alpha": "@progress.skynox_pulse_anim",
-    "layer": 5
+    "layer": 12
   },
   "progress_bar_background": {
     "type": "image",
     "texture": "textures/ui/progress_bar_empty",
-    "size": [240, 10],
-    "layer": 6
+    "size": ["100%", 8],
+    "layer": 8
   },
   "progress_bar_nub": {
     "type": "image",
     "texture": "textures/ui/progress_bar_fill",
     "clip_direction": "left",
     "clip_pixelperfect": false,
-    "size": [240, 10],
-    "layer": 7
+    "size": ["100%", 8],
+    "layer": 9
   },
   "world_loading_progress_screen": {
-    "controls": [
-      { "skynox_bg@progress.skynox_loading_backdrop": {} },
-      { "skynox_logo@progress.skynox_loading_title": {} }
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          { "skynox_bg@progress.skynox_loading_backdrop": {} },
+          { "skynox_logo@progress.skynox_loading_title": {} }
+        ]
+      }
     ]
   },
   "modal_progress_screen": {
-    "controls": [
-      { "skynox_bg@progress.skynox_loading_backdrop": {} },
-      { "skynox_logo@progress.skynox_loading_title": {} }
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          { "skynox_bg@progress.skynox_loading_backdrop": {} },
+          { "skynox_logo@progress.skynox_loading_title": {} }
+        ]
+      }
     ]
   }
 }
