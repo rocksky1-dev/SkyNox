@@ -148,7 +148,6 @@ object MinecraftRuntimePreparer {
 
         try {
             org.levimc.launcher.core.mods.inbuilt.nativemod.InbuiltModsNative.loadLibrary()
-            org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative.initHooks()
             org.levimc.launcher.core.mods.inbuilt.nativemod.GyroMod.nativePreResolve()
         } catch (_: Throwable) {}
 

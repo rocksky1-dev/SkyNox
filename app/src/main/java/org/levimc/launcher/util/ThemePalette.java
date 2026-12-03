@@ -10,11 +10,12 @@ public final class ThemePalette {
     private ThemePalette() {
     }
 
-    public static final int DEFAULT_ACCENT = 0xFF8B5CF6;
+    public static final int DEFAULT_ACCENT = 0xFFFF2D69;
 
     /** Windows THEME_GROUPS.preset, in display order. */
     public static final int[] PRESETS = {
-            0xFF38BDF8, // skynox light blue
+            0xFFFF2D69, // skynox crimson rose
+            0xFFF97316, // skynox sunset orange
             0xFF0EA5E9, // sky blue
             0xFF10B981, // emerald
             0xFF3B82F6, // blue

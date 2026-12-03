@@ -1,18 +1,31 @@
 {
-  "format_version": 2,
-  "header": {
-    "name": "SkyNox Default Pack",
-    "description": "Default SkyNox Client Resource Pack — Clean 3D UI, Custom Crosshair & Smooth Animations.",
-    "uuid": "a4f8b1c2-5d3e-4f9a-8b1c-7e2d3f4a5b6c",
-    "version": [1, 0, 0],
-    "min_engine_version": [1, 20, 0]
-  },
-  "modules": [
-    {
-      "description": "SkyNox Client Default Resources",
-      "type": "resources",
-      "uuid": "b5e9c2d3-6e4f-4a0b-9c2d-8f3e4a5b6c7d",
-      "version": [1, 0, 0]
-    }
-  ]
+    "format_version": 2,
+    "header": {
+        "name": "SkyNox Default Pack",
+        "description": "§dSkyNox Default Pack §7— §fShader Panorama, Smooth UI Animations & Modules.\n§7Powered by §cSkyNox Client §7| Built for §eRockSky1",
+        "uuid": "a4f8b1c2-5d3e-4f9a-8b1c-7e2d3f4a5b6c",
+        "version": [
+            6,
+            2,
+            0
+        ],
+        "min_engine_version": [
+            1,
+            21,
+            0
+        ],
+        "author": "RockSky1",
+        "pack_optimization_version": "0.1.0"
+    },
+    "modules": [
+        {
+            "type": "resources",
+            "uuid": "b5e9c2d3-6e4f-4a0b-9c2d-8f3e4a5b6c7d",
+            "version": [
+                6,
+                2,
+                0
+            ]
+        }
+    ]
 }

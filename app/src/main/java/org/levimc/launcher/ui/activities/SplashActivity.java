@@ -1,35 +1,27 @@
 package org.levimc.launcher.ui.activities;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
-import android.media.MediaPlayer;
-import android.net.Uri;
 import android.os.Bundle;
-import android.view.View;
-import android.view.ViewTreeObserver;
-import org.levimc.launcher.BuildConfig;
-import org.levimc.launcher.R;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import org.levimc.launcher.databinding.ActivitySplashBinding;
 import org.levimc.launcher.preloader.PreloaderSignatureRulesManager;
-import org.levimc.launcher.ui.widget.UiKit;
 import org.levimc.launcher.util.LauncherStorage;
-import org.levimc.launcher.util.ThemePalette;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends BaseActivity {
-    private static final long SPLASH_TIMEOUT_MS = 3400L;
+    private static final long SPLASH_HOLD_MS = 2650L;
 
     private ActivitySplashBinding binding;
+    private AnimatorSet introSet;
     private boolean navigated;
-    private boolean ready;
-    private boolean resumed;
-    private boolean videoCompleted;
-    private ViewTreeObserver.OnPreDrawListener firstFrame;
-    private final Runnable openLauncher = this::navigateToMain;
+    private final Runnable fadeAndOpen = this::startExitTransition;
 
     @Override protected boolean shouldSkipNavBar() { return true; }
 
@@ -38,122 +30,73 @@ public class SplashActivity extends BaseActivity {
         binding = ActivitySplashBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        int accent = UiKit.accent(this);
-        GradientDrawable tile = new GradientDrawable();
-        tile.setColor(Color.WHITE);
-        tile.setCornerRadius(UiKit.dp(this, 22));
-        tile.setStroke(Math.round(UiKit.dp(this, 1)), ThemePalette.withAlpha(accent, 0.3f));
-        binding.imgLeaf.setBackground(tile);
-        binding.loadingBar.setIndeterminateTintList(ColorStateList.valueOf(accent));
-        binding.tvVersion.setText(getString(R.string.splash_version, BuildConfig.VERSION_NAME));
-
         Context app = getApplicationContext();
         new Thread(() -> LauncherStorage.ensureNoMedia(app), "launcher-storage-warmup").start();
         PreloaderSignatureRulesManager.refreshOnLauncherStart(app);
 
-        setupSplashVideo();
+        startLogoAnimation();
 
-        binding.getRoot().setOnClickListener(v -> {
-            videoCompleted = true;
-            navigateToMain();
-        });
+        binding.splashRoot.setOnClickListener(v -> navigateToMain());
+        binding.splashRoot.postDelayed(fadeAndOpen, SPLASH_HOLD_MS);
+    }
 
-        firstFrame = () -> {
-            removeFirstFrameListener();
-            ready = true;
-            if (videoCompleted) {
-                binding.getRoot().postOnAnimation(openLauncher);
+    private void startLogoAnimation() {
+        ObjectAnimator logoAlpha = ObjectAnimator.ofFloat(binding.splashLogoCard, "alpha", 0f, 1f);
+        logoAlpha.setDuration(420L);
+
+        ObjectAnimator logoScaleX = ObjectAnimator.ofFloat(binding.splashLogoCard, "scaleX", 0.55f, 1f);
+        logoScaleX.setDuration(820L);
+        logoScaleX.setInterpolator(new OvershootInterpolator(1.25f));
+
+        ObjectAnimator logoScaleY = ObjectAnimator.ofFloat(binding.splashLogoCard, "scaleY", 0.55f, 1f);
+        logoScaleY.setDuration(820L);
+        logoScaleY.setInterpolator(new OvershootInterpolator(1.25f));
+
+        ObjectAnimator glowAlpha = ObjectAnimator.ofFloat(binding.splashGlow, "alpha", 0f, 0.95f);
+        glowAlpha.setDuration(750L);
+
+        ObjectAnimator glowPulseX = ObjectAnimator.ofFloat(binding.splashGlow, "scaleX", 0.85f, 1.12f, 0.96f);
+        glowPulseX.setDuration(2200L);
+        glowPulseX.setInterpolator(new AccelerateDecelerateInterpolator());
+
+        ObjectAnimator glowPulseY = ObjectAnimator.ofFloat(binding.splashGlow, "scaleY", 0.85f, 1.12f, 0.96f);
+        glowPulseY.setDuration(2200L);
+        glowPulseY.setInterpolator(new AccelerateDecelerateInterpolator());
+
+        float floatPx = -6f * getResources().getDisplayMetrics().density;
+        ObjectAnimator floatY = ObjectAnimator.ofFloat(binding.splashLogoCard, "translationY", 0f, floatPx, 0f);
+        floatY.setStartDelay(750L);
+        floatY.setDuration(1900L);
+        floatY.setInterpolator(new AccelerateDecelerateInterpolator());
+
+        introSet = new AnimatorSet();
+        introSet.playTogether(logoAlpha, logoScaleX, logoScaleY, glowAlpha, glowPulseX, glowPulseY, floatY);
+        introSet.start();
+    }
+
+    private void startExitTransition() {
+        if (navigated || isFinishing() || isDestroyed()) return;
+        binding.splashLogoCard.animate().alpha(0f).scaleX(1.06f).scaleY(1.06f).setDuration(280L).start();
+        binding.splashGlow.animate().alpha(0f).setDuration(280L).setListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator animation) {
+                navigateToMain();
             }
-            return true;
-        };
-        binding.getRoot().getViewTreeObserver().addOnPreDrawListener(firstFrame);
-    }
-
-    private void setupSplashVideo() {
-        try {
-            Uri videoUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.skynox_splash);
-            binding.splashVideoView.setVideoURI(videoUri);
-            binding.splashVideoView.setOnPreparedListener(mp -> {
-                mp.setVolume(0f, 0f);
-                mp.setLooping(false);
-                mp.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
-                mp.setOnInfoListener((player, what, extra) -> {
-                    if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
-                        binding.splashBrand.setVisibility(View.GONE);
-                        binding.splashFooter.setVisibility(View.GONE);
-                        return true;
-                    }
-                    return false;
-                });
-                binding.splashVideoView.start();
-            });
-            binding.splashVideoView.setOnCompletionListener(mp -> {
-                videoCompleted = true;
-                navigateToMain();
-            });
-            binding.splashVideoView.setOnErrorListener((mp, what, extra) -> {
-                videoCompleted = true;
-                navigateToMain();
-                return true;
-            });
-            binding.getRoot().postDelayed(() -> {
-                videoCompleted = true;
-                navigateToMain();
-            }, SPLASH_TIMEOUT_MS);
-        } catch (Throwable ignored) {
-            videoCompleted = true;
-        }
-    }
-
-    @Override protected void onResume() {
-        super.onResume();
-        resumed = true;
-        if (!videoCompleted && !binding.splashVideoView.isPlaying()) {
-            try {
-                binding.splashVideoView.start();
-            } catch (Throwable ignored) {
-            }
-        }
-        if (ready && videoCompleted) {
-            binding.getRoot().postOnAnimation(openLauncher);
-        }
-    }
-
-    @Override protected void onPause() {
-        resumed = false;
-        binding.getRoot().removeCallbacks(openLauncher);
-        super.onPause();
+        }).start();
     }
 
     @Override protected void onDestroy() {
-        removeFirstFrameListener();
-        binding.getRoot().removeCallbacks(openLauncher);
-        try {
-            binding.splashVideoView.stopPlayback();
-        } catch (Throwable ignored) {
+        binding.splashRoot.removeCallbacks(fadeAndOpen);
+        if (introSet != null) {
+            introSet.cancel();
         }
         super.onDestroy();
     }
 
-    private void removeFirstFrameListener() {
-        if (firstFrame != null && binding.getRoot().getViewTreeObserver().isAlive()) {
-            binding.getRoot().getViewTreeObserver().removeOnPreDrawListener(firstFrame);
-        }
-        firstFrame = null;
-    }
-
     private void navigateToMain() {
-        if (!resumed || !ready || !videoCompleted || navigated || isFinishing() || isDestroyed() || !hasWindowFocus()) return;
+        if (navigated || isFinishing() || isDestroyed()) return;
         navigated = true;
         startActivity(new Intent(this, MainActivity.class));
         finish();
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-    }
-
-    @Override public void onWindowFocusChanged(boolean focused) {
-        super.onWindowFocusChanged(focused);
-        if (focused && ready && videoCompleted && !navigated) {
-            binding.getRoot().postOnAnimation(openLauncher);
-        }
     }
 }

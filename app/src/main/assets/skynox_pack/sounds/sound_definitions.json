@@ -1,0 +1,233 @@
+{
+  "song.play.13": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/13",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.cat": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/cat",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.blocks": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/blocks",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.chirp": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/chirp",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.far": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/far",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.mall": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/mall",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.mellohi": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/mellohi",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.stal": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/stal",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.strad": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/strad",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.ward": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/ward",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.11": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/11",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.wait": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/wait",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.pigstep_master": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/pigstep_master",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.otherside": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/otherside",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.relic": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/relic",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.creator": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/creator",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.creator_music_box": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/creator_music_box",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.precipice": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/precipice",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.play.tears": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/tears",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "song.lava_chicken": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/lava_chicken",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  },
+  "minecraft.music.the_wild_update.five": {
+    "category": "music",
+    "max_distance": 250.0,
+    "sounds": [
+      {
+        "name": "sounds/music/game/records/5",
+        "stream": true,
+        "load_on_low_memory": true
+      }
+    ]
+  }
+}

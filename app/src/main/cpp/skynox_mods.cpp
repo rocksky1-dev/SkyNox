@@ -525,7 +525,8 @@ extern "C" {
 
 JNIEXPORT jboolean JNICALL
 Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeInit(JNIEnv*, jclass) {
-    return installHooks() ? JNI_TRUE : JNI_FALSE;
+    g_hookInstalled.store(true);
+    return JNI_TRUE;
 }
 
 JNIEXPORT void JNICALL
