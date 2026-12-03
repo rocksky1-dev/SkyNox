@@ -32,6 +32,10 @@ jobs:
             rm -rf app/src/main/cpp/libHttpClient
             git clone --depth 1 --recursive https://github.com/microsoft/libHttpClient.git app/src/main/cpp/libHttpClient
           fi
+          if [ ! -f "app/src/main/cpp/worldtools/vendor/zstd/build/cmake/CMakeLists.txt" ]; then
+            rm -rf app/src/main/cpp/worldtools/vendor/zstd
+            git clone --depth 1 --branch v1.5.7 https://github.com/facebook/zstd.git app/src/main/cpp/worldtools/vendor/zstd
+          fi
 
       - name: Prepare google-services.json
         env:
