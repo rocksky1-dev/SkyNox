@@ -1,20 +1,51 @@
 {
   "namespace": "progress",
+  "skynox_logo_intro_size": {
+    "anim_type": "size",
+    "easing": "out_back",
+    "duration": 0.85,
+    "from": [48, 48],
+    "to": [78, 78]
+  },
+  "skynox_logo_intro_alpha": {
+    "anim_type": "alpha",
+    "easing": "in_out_cubic",
+    "duration": 0.5,
+    "from": 0.0,
+    "to": 1.0,
+    "next": "@progress.skynox_pulse_anim"
+  },
   "skynox_pulse_anim": {
     "anim_type": "alpha",
     "easing": "in_out_sine",
     "duration": 1.5,
-    "from": 0.85,
-    "to": 1.0,
+    "from": 1.0,
+    "to": 0.85,
     "next": "@progress.skynox_pulse_anim_back"
   },
   "skynox_pulse_anim_back": {
     "anim_type": "alpha",
     "easing": "in_out_sine",
     "duration": 1.5,
-    "from": 1.0,
-    "to": 0.85,
+    "from": 0.85,
+    "to": 1.0,
     "next": "@progress.skynox_pulse_anim"
+  },
+  "skynox_logo_float_up": {
+    "anim_type": "offset",
+    "easing": "in_out_sine",
+    "duration": 2.0,
+    "from": [0, -64],
+    "to": [0, -69],
+    "next": "@progress.skynox_logo_float_down"
+  },
+  "skynox_logo_float_down": {
+    "anim_type": "offset",
+    "easing": "in_out_sine",
+    "duration": 2.0,
+    "from": [0, -69],
+    "to": [0, -64],
+    "next": "@progress.skynox_logo_float_up"
   },
   "skynox_loading_backdrop": {
     "type": "image",
@@ -26,11 +57,11 @@
   "skynox_loading_title": {
     "type": "image",
     "texture": "textures/ui/skynox_real_logo",
-    "size": [78, 78],
+    "size": "@progress.skynox_logo_intro_size",
     "anchor_from": "center",
     "anchor_to": "center",
-    "offset": [0, -64],
-    "alpha": "@progress.skynox_pulse_anim",
+    "offset": "@progress.skynox_logo_float_up",
+    "alpha": "@progress.skynox_logo_intro_alpha",
     "layer": 12
   },
   "progress_bar_background": {

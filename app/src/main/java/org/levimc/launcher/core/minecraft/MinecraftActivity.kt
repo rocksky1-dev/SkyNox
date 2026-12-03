@@ -335,14 +335,10 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             return super.dispatchKeyEvent(event)
         }
 
-        if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
-            overlayManager?.onKeystrokesKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
-        }
         val mouseButton = getMouseButton(event)
         if (mouseButton != 0 &&
             (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) &&
             PreloaderInput.onMouse(mouseButton, event.action == KeyEvent.ACTION_DOWN)) {
-            overlayManager?.onKeystrokesMouse(mouseButton, event.action == KeyEvent.ACTION_DOWN)
             return true
         }
 
@@ -378,7 +374,6 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        overlayManager?.onKeystrokesTouch(event)
         if (shouldConsumeMouseMotion(event)) {
             return true
         }

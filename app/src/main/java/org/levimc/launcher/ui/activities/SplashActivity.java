@@ -6,7 +6,10 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.view.ViewTreeObserver;
 import org.levimc.launcher.BuildConfig;
 import org.levimc.launcher.R;
@@ -18,10 +21,13 @@ import org.levimc.launcher.util.ThemePalette;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends BaseActivity {
+    private static final long SPLASH_TIMEOUT_MS = 3400L;
+
     private ActivitySplashBinding binding;
     private boolean navigated;
     private boolean ready;
     private boolean resumed;
+    private boolean videoCompleted;
     private ViewTreeObserver.OnPreDrawListener firstFrame;
     private final Runnable openLauncher = this::navigateToMain;
 
@@ -31,10 +37,8 @@ public class SplashActivity extends BaseActivity {
         super.onCreate(state);
         binding = ActivitySplashBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
         int accent = UiKit.accent(this);
-        int surface = getColor(R.color.background);
-        binding.getRoot().setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{ThemePalette.mix(surface, accent, UiKit.isDark(this) ? 0.12f : 0.06f), surface, surface}));
         GradientDrawable tile = new GradientDrawable();
         tile.setColor(Color.WHITE);
         tile.setCornerRadius(UiKit.dp(this, 22));
@@ -42,22 +46,77 @@ public class SplashActivity extends BaseActivity {
         binding.imgLeaf.setBackground(tile);
         binding.loadingBar.setIndeterminateTintList(ColorStateList.valueOf(accent));
         binding.tvVersion.setText(getString(R.string.splash_version, BuildConfig.VERSION_NAME));
+
         Context app = getApplicationContext();
         new Thread(() -> LauncherStorage.ensureNoMedia(app), "launcher-storage-warmup").start();
         PreloaderSignatureRulesManager.refreshOnLauncherStart(app);
+
+        setupSplashVideo();
+
+        binding.getRoot().setOnClickListener(v -> {
+            videoCompleted = true;
+            navigateToMain();
+        });
+
         firstFrame = () -> {
             removeFirstFrameListener();
             ready = true;
-            binding.getRoot().postOnAnimation(openLauncher);
+            if (videoCompleted) {
+                binding.getRoot().postOnAnimation(openLauncher);
+            }
             return true;
         };
         binding.getRoot().getViewTreeObserver().addOnPreDrawListener(firstFrame);
     }
 
+    private void setupSplashVideo() {
+        try {
+            Uri videoUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.skynox_splash);
+            binding.splashVideoView.setVideoURI(videoUri);
+            binding.splashVideoView.setOnPreparedListener(mp -> {
+                mp.setVolume(0f, 0f);
+                mp.setLooping(false);
+                mp.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
+                mp.setOnInfoListener((player, what, extra) -> {
+                    if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
+                        binding.splashBrand.setVisibility(View.GONE);
+                        binding.splashFooter.setVisibility(View.GONE);
+                        return true;
+                    }
+                    return false;
+                });
+                binding.splashVideoView.start();
+            });
+            binding.splashVideoView.setOnCompletionListener(mp -> {
+                videoCompleted = true;
+                navigateToMain();
+            });
+            binding.splashVideoView.setOnErrorListener((mp, what, extra) -> {
+                videoCompleted = true;
+                navigateToMain();
+                return true;
+            });
+            binding.getRoot().postDelayed(() -> {
+                videoCompleted = true;
+                navigateToMain();
+            }, SPLASH_TIMEOUT_MS);
+        } catch (Throwable ignored) {
+            videoCompleted = true;
+        }
+    }
+
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
-        if (ready) binding.getRoot().postOnAnimation(openLauncher);
+        if (!videoCompleted && !binding.splashVideoView.isPlaying()) {
+            try {
+                binding.splashVideoView.start();
+            } catch (Throwable ignored) {
+            }
+        }
+        if (ready && videoCompleted) {
+            binding.getRoot().postOnAnimation(openLauncher);
+        }
     }
 
     @Override protected void onPause() {
@@ -69,6 +128,10 @@ public class SplashActivity extends BaseActivity {
     @Override protected void onDestroy() {
         removeFirstFrameListener();
         binding.getRoot().removeCallbacks(openLauncher);
+        try {
+            binding.splashVideoView.stopPlayback();
+        } catch (Throwable ignored) {
+        }
         super.onDestroy();
     }
 
@@ -80,7 +143,7 @@ public class SplashActivity extends BaseActivity {
     }
 
     private void navigateToMain() {
-        if (!resumed || !ready || navigated || isFinishing() || isDestroyed() || !hasWindowFocus()) return;
+        if (!resumed || !ready || !videoCompleted || navigated || isFinishing() || isDestroyed() || !hasWindowFocus()) return;
         navigated = true;
         startActivity(new Intent(this, MainActivity.class));
         finish();
@@ -89,6 +152,8 @@ public class SplashActivity extends BaseActivity {
 
     @Override public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
-        if (focused && ready && !navigated) binding.getRoot().postOnAnimation(openLauncher);
+        if (focused && ready && videoCompleted && !navigated) {
+            binding.getRoot().postOnAnimation(openLauncher);
+        }
     }
 }
