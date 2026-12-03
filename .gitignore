@@ -13,8 +13,10 @@ out/
 
 # Gradle files
 .gradle/
-build/
-**/build/
+/build/
+/app/build/
+/minecraft/build/
+/pojav_controls/build/
 
 # Local configuration file (sdk path, etc)
 local.properties
