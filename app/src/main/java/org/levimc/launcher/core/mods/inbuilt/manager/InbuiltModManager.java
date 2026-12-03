@@ -507,14 +507,10 @@ public class InbuiltModManager {
             if ("PvP".equals(name)) {
                 ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.CPS_DISPLAY, true);
                 ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.FPS_DISPLAY, true);
-                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.CUSTOM_CROSSHAIR, true);
-                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.KEYSTROKES, true);
-                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.PING_DISPLAY, true);
                 ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.AUTO_SPRINT, true);
             } else if ("Survival".equals(name)) {
-                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.COORDINATES_HUD, true);
-                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.CLOCK_HUD, true);
                 ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.FPS_DISPLAY, true);
+                ed.putBoolean(KEY_INBUILT_MOD_ENABLED_PREFIX + ModIds.ZOOM, true);
             }
             ed.apply();
             overlayVisibilityRevision.incrementAndGet();
