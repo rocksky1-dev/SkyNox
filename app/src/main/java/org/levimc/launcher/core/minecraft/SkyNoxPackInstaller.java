@@ -10,7 +10,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileReader;
@@ -21,20 +20,20 @@ import java.util.Locale;
 
 /**
  * Installs and syncs the Default SkyNox Resource Pack into Minecraft Bedrock's
- * global_resource_packs.json so SkyNox branding, custom crosshair replacement
- * (hiding vanilla crosshair when Custom Crosshair is enabled), and UI tweaks apply automatically.
+ * global_resource_packs.json so SkyNox branding, Glacier-based UI, shader panorama,
+ * and modules apply automatically at top priority.
  */
 public final class SkyNoxPackInstaller {
     private static final String ASSET_ROOT = "skynox_pack";
     private static final String PACK_DIR_NAME = "skynox_default_pack";
     private static final String PACK_UUID = "a4f8b1c2-5d3e-4f9a-8b1c-7e2d3f4a5b6c";
+    private static final int[] PACK_VERSION = {6, 2, 0};
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private SkyNoxPackInstaller() {}
 
     public static void sync(Context context, File... gameDataDirs) {
         if (context == null || gameDataDirs == null) return;
-        boolean hideVanillaCrosshair = false;
 
         for (File gameDataDir : gameDataDirs) {
             if (gameDataDir == null) continue;
@@ -45,19 +44,28 @@ public final class SkyNoxPackInstaller {
                 if (!resourcePacksDir.isDirectory() && !resourcePacksDir.mkdirs()) continue;
                 if (!mcpeDir.isDirectory() && !mcpeDir.mkdirs()) continue;
 
+                // Wipe stale files from previous pack builds so no old JSONs conflict
+                deleteRecursively(targetPackDir);
                 copyAssetTree(context.getAssets(), ASSET_ROOT, targetPackDir);
-
-                // If Custom Crosshair is disabled, remove transparent cross_hair.png override so vanilla crosshair shows
-                File crosshairPng = new File(targetPackDir, "textures/ui/cross_hair.png");
-                if (!hideVanillaCrosshair && crosshairPng.isFile()) {
-                    //noinspection ResultOfMethodCallIgnored
-                    crosshairPng.delete();
-                }
 
                 ensureGlobalPackRegistered(new File(mcpeDir, "global_resource_packs.json"));
             } catch (Throwable ignored) {
             }
         }
+    }
+
+    private static void deleteRecursively(File file) {
+        if (file == null || !file.exists()) return;
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    deleteRecursively(child);
+                }
+            }
+        }
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
     }
 
     private static void copyAssetTree(AssetManager assets, String assetPath, File targetDir) throws IOException {
@@ -111,9 +119,9 @@ public final class SkyNoxPackInstaller {
         JsonObject packEntry = new JsonObject();
         packEntry.addProperty("pack_id", PACK_UUID);
         JsonArray ver = new JsonArray();
-        ver.add(1);
-        ver.add(0);
-        ver.add(0);
+        for (int v : PACK_VERSION) {
+            ver.add(v);
+        }
         packEntry.add("version", ver);
         entries.add(packEntry);
         for (JsonElement el : others) {
