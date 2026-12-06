@@ -27,7 +27,7 @@ public final class SkyNoxPackInstaller {
     private static final String ASSET_ROOT = "skynox_pack";
     private static final String PACK_DIR_NAME = "skynox_default_pack";
     private static final String PACK_UUID = "a4f8b1c2-5d3e-4f9a-8b1c-7e2d3f4a5b6c";
-    private static final int[] PACK_VERSION = {1, 3, 96};
+    private static final int[] PACK_VERSION = {6, 2, 0};
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private SkyNoxPackInstaller() {}
@@ -123,7 +123,6 @@ public final class SkyNoxPackInstaller {
             ver.add(v);
         }
         packEntry.add("version", ver);
-        packEntry.addProperty("subpack", "default");
         entries.add(packEntry);
         for (JsonElement el : others) {
             entries.add(el);
