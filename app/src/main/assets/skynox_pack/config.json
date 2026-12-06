@@ -46,7 +46,7 @@
         "$dayevent_opacity|default": 0.7,
 
         "$debughud": false,       
-        "$hide_glacierversion": true,
+        "$hide_glacierversion": false,
         "$glacierversion_opacity|default": 0.7,    
         "$hide_version": false,
         "$version_opacity|default": 0.7,
