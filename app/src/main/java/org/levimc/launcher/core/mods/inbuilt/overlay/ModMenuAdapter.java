@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.levimc.launcher.R;
+import org.levimc.launcher.core.compat.ModuleCompatibility;
 import org.levimc.launcher.core.mods.inbuilt.UnifiedMod;
 
 import java.util.ArrayList;
@@ -121,6 +122,8 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 return Objects.equals(oldItem.mod.getName(), newItem.mod.getName())
                     && Objects.equals(oldItem.mod.getDescription(), newItem.mod.getDescription())
                     && oldItem.mod.hasConfig() == newItem.mod.hasConfig()
+                    && oldItem.mod.getCategory() == newItem.mod.getCategory()
+                    && Objects.equals(compatKey(oldItem.mod), compatKey(newItem.mod))
                     && oldItem.showGroupLabel == newItem.showGroupLabel
                     && oldToggleStates.getOrDefault(oldKey, false)
                         .equals(nextToggleStates.getOrDefault(newKey, false))
@@ -136,6 +139,12 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         favoriteStates.clear();
         favoriteStates.putAll(nextFavoriteStates);
         diff.dispatchUpdatesTo(this);
+    }
+
+    private static String compatKey(UnifiedMod mod) {
+        ModuleCompatibility compatibility = mod.getCompatibility();
+        if (compatibility == null) return "none";
+        return compatibility.getState().name() + "|" + compatibility.getDetail();
     }
 
     public boolean isGroupHeader(int position) {
@@ -205,9 +214,28 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         row.itemView.setContentDescription(mod.getName());
         row.toggle.setPalette(theme);
         row.toggle.setContentDescription(mod.getName());
+
+        ModuleCompatibility compatibility = mod.getCompatibility();
+        boolean blocked = compatibility != null && compatibility.isBlocking();
+        if (row.meta != null) {
+            String categoryLabel = row.itemView.getContext().getString(mod.getCategory().labelRes());
+            if (compatibility == null) {
+                row.meta.setText(categoryLabel);
+            } else {
+                row.meta.setText(row.itemView.getContext().getString(R.string.skynox_mod_meta,
+                        categoryLabel,
+                        row.itemView.getContext().getString(compatibility.getState().labelRes())));
+            }
+            row.meta.setTextColor(compatColor(theme, compatibility));
+            row.meta.setVisibility(View.VISIBLE);
+        }
+
         row.toggle.setOnCheckedChangeListener(null);
-        row.toggle.setChecked(toggleStates.getOrDefault(mod.getStableKey(), false));
+        row.toggle.setChecked(!blocked && toggleStates.getOrDefault(mod.getStableKey(), false));
+        row.toggle.setEnabled(!blocked);
+        row.toggle.setAlpha(blocked ? 0.45f : 1f);
         row.toggle.setOnCheckedChangeListener((button, enabled) -> {
+            if (blocked) return;
             if (enabled == toggleStates.getOrDefault(mod.getStableKey(), false)) return;
             toggleStates.put(mod.getStableKey(), enabled);
             updateStatusView(row, enabled);
@@ -215,15 +243,23 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         });
         updateStatusView(row, row.toggle.isChecked());
         updateFavoriteView(row, favoriteStates.getOrDefault(mod.getStableKey(), false));
-        row.itemView.setOnClickListener(v -> row.toggle.setChecked(!row.toggle.isChecked()));
+        row.itemView.setOnClickListener(v -> {
+            if (blocked) {
+                showCompatibilityInfo(row, mod, compatibility);
+            } else {
+                row.toggle.setChecked(!row.toggle.isChecked());
+            }
+        });
         row.itemView.setOnLongClickListener(v -> {
-            String description = mod.getDescription();
-            ModMenuDialogs.info(v, mod.getName(), description == null || description.isEmpty() ? mod.getGroupName() : description,
-                    mod.hasConfig() ? () -> { if (listener != null) listener.onConfig(mod); } : null);
+            showCompatibilityInfo(row, mod, compatibility);
             return true;
         });
-        row.statusText.setOnClickListener(v -> row.toggle.setChecked(!row.toggle.isChecked()));
-        row.icon.setOnClickListener(v -> row.toggle.setChecked(!row.toggle.isChecked()));
+        row.statusText.setOnClickListener(v -> {
+            if (!blocked) row.toggle.setChecked(!row.toggle.isChecked());
+        });
+        row.icon.setOnClickListener(v -> {
+            if (!blocked) row.toggle.setChecked(!row.toggle.isChecked());
+        });
         row.favoriteBtn.setOnClickListener(v -> {
             boolean favorite = !favoriteStates.getOrDefault(mod.getStableKey(), false);
             favoriteStates.put(mod.getStableKey(), favorite);
@@ -240,8 +276,36 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         return compactMode ? VIEW_TYPE_MOD_COMPACT : VIEW_TYPE_MOD;
     }
 
-    private void updateFavoriteView(ModViewHolder holder, boolean favorite) {
-        ModMenuTheme theme = theme(holder.itemView.getContext());
+    private void showCompatibilityInfo(ModViewHolder holder, UnifiedMod mod, ModuleCompatibility compatibility) {
+        android.content.Context context = holder.itemView.getContext();
+        String description = mod.getDescription();
+        if (description == null || description.isEmpty()) {
+            description = mod.getGroupName();
+        }
+        description = context.getString(mod.getCategory().labelRes()) + "\n\n" + description;
+        if (compatibility != null && !compatibility.getDetail().isEmpty()) {
+            description = description + "\n\n"
+                    + context.getString(compatibility.getState().labelRes()) + ": "
+                    + compatibility.getDetail();
+        }
+        ModMenuDialogs.info(holder.itemView, mod.getName(), description,
+                mod.hasConfig() ? () -> { if (listener != null) listener.onConfig(mod); } : null);
+    }
+
+    private int compatColor(ModMenuTheme theme, ModuleCompatibility compatibility) {
+        if (compatibility == null) return theme.secondary;
+        switch (compatibility.getState()) {
+            case SUPPORTED:
+                return theme.accent;
+            case UNSUPPORTED:
+                return 0xFFEF5350;
+            case EXPERIMENTAL:
+            default:
+                return 0xFFFFB74D;
+        }
+    }
+
+    private void updateFavoriteView(ModViewHolder holder, boolean favorite) {        ModMenuTheme theme = theme(holder.itemView.getContext());
         holder.favoriteBtn.setImageResource(favorite ? R.drawable.ic_star : R.drawable.ic_modmenu_star);
         holder.favoriteBtn.setImageTintList(ColorStateList.valueOf(favorite ? theme.text : theme.secondary));
         holder.favoriteBtn.setAlpha(1f);
@@ -335,6 +399,7 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         ImageView icon;
         TextView name;
         TextView description;
+        TextView meta;
         ModMenuToggle toggle;
         TextView statusText;
         TextView groupText;
@@ -346,6 +411,7 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             icon = itemView.findViewById(R.id.mod_card_icon);
             name = itemView.findViewById(R.id.mod_card_name);
             description = itemView.findViewById(R.id.mod_card_description);
+            meta = itemView.findViewById(R.id.mod_card_meta);
             toggle = itemView.findViewById(R.id.mod_card_toggle);
             statusText = itemView.findViewById(R.id.mod_card_status);
             groupText = itemView.findViewById(R.id.mod_card_group);

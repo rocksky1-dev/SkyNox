@@ -16,6 +16,14 @@ public final class ModIds {
     public static final String MORE_BUTTONS = "more_buttons";
     public static final String HOTBAR_SLOT = "hotbar_slot";
     public static final String MOD_MENU = "mod_menu";
+    public static final String UNCAP_FPS = "uncap_fps";
+    public static final String MOTION_BLUR = "motion_blur";
+    public static final String NO_HURT_CAM = "no_hurt_cam";
+    public static final String PARTICLE_OPTIMIZER = "particle_optimizer";
+    public static final String COORDINATES_HUD = "coordinates_hud";
+    public static final String SPEED_HUD = "speed_hud";
+    public static final String FRAME_TIME_HUD = "frame_time_hud";
+    public static final String KEYSTROKES_HUD = "keystrokes_hud";
 
     private ModIds() {}
 }

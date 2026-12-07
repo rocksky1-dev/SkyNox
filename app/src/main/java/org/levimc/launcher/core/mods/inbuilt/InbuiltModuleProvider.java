@@ -8,8 +8,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import org.levimc.launcher.R;
+import org.levimc.launcher.core.compat.ModuleCategory;
 import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
 import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
+import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxModules;
 import org.levimc.launcher.core.mods.inbuilt.overlay.InbuiltOverlayManager;
 import org.levimc.launcher.core.mods.inbuilt.overlay.MoreButtonsEditor;
 
@@ -56,56 +58,95 @@ public final class InbuiltModuleProvider {
 
         mods.add(create(activity, manager, overlayManager, ModIds.QUICK_DROP,
                 R.string.inbuilt_mod_quick_drop, R.string.inbuilt_mod_quick_drop_desc,
-                groupName));
+                groupName, ModuleCategory.UTILITY));
         mods.add(create(activity, manager, overlayManager, ModIds.CAMERA_PERSPECTIVE,
                 R.string.inbuilt_mod_camera, R.string.inbuilt_mod_camera_desc,
-                groupName));
+                groupName, ModuleCategory.VISUALS));
         mods.add(create(activity, manager, overlayManager, ModIds.TOGGLE_HUD,
                 R.string.inbuilt_mod_hud, R.string.inbuilt_mod_hud_desc,
-                groupName));
+                groupName, ModuleCategory.INTERFACE));
         mods.add(create(activity, manager, overlayManager, ModIds.AUTO_SPRINT,
                 R.string.inbuilt_mod_autosprint, R.string.inbuilt_mod_autosprint_desc,
-                groupName));
+                groupName, ModuleCategory.PVP));
         mods.add(create(activity, manager, overlayManager, ModIds.CHICK_PET,
                 R.string.inbuilt_mod_chick_pet, R.string.inbuilt_mod_chick_pet_desc,
-                groupName));
+                groupName, ModuleCategory.VISUALS));
         mods.add(create(activity, manager, overlayManager, ModIds.ZOOM,
                 R.string.inbuilt_mod_zoom, R.string.inbuilt_mod_zoom_desc,
-                groupName));
+                groupName, ModuleCategory.PVP));
         mods.add(create(activity, manager, overlayManager, ModIds.FPS_DISPLAY,
                 R.string.inbuilt_mod_fps_display, R.string.inbuilt_mod_fps_display_desc,
-                groupName));
+                groupName, ModuleCategory.HUD));
         mods.add(create(activity, manager, overlayManager, ModIds.CPS_DISPLAY,
                 R.string.inbuilt_mod_cps_display, R.string.inbuilt_mod_cps_display_desc,
-                groupName));
+                groupName, ModuleCategory.PVP));
         mods.add(create(activity, manager, overlayManager, ModIds.SNAPLOOK,
                 R.string.inbuilt_mod_snaplook, R.string.inbuilt_mod_snaplook_desc,
-                groupName));
+                groupName, ModuleCategory.PVP));
         mods.add(create(activity, manager, overlayManager, ModIds.VIRTUAL_CURSOR,
                 R.string.inbuilt_mod_virtual_cursor, R.string.inbuilt_mod_virtual_cursor_desc,
-                groupName));
+                groupName, ModuleCategory.INTERFACE));
         mods.add(create(activity, manager, overlayManager, ModIds.GYRO,
                 R.string.inbuilt_mod_gyro, R.string.inbuilt_mod_gyro_desc,
-                groupName));
+                groupName, ModuleCategory.PVP));
         mods.add(create(activity, manager, overlayManager, ModIds.POJAV_CONTROLS,
                 R.string.inbuilt_mod_pojav_controls, R.string.inbuilt_mod_pojav_controls_desc,
-                groupName));
+                groupName, ModuleCategory.INTERFACE));
         mods.add(create(activity, manager, overlayManager, ModIds.MORE_BUTTONS,
                 R.string.inbuilt_mod_more_buttons, R.string.inbuilt_mod_more_buttons_desc,
-                groupName));
+                groupName, ModuleCategory.INTERFACE));
         mods.add(create(activity, manager, overlayManager, ModIds.HOTBAR_SLOT,
                 R.string.inbuilt_mod_hotbar_slot, R.string.inbuilt_mod_hotbar_slot_desc,
-                groupName));
+                groupName, ModuleCategory.HUD));
+        mods.add(create(activity, manager, overlayManager, ModIds.UNCAP_FPS,
+                R.string.skynox_mod_uncap_fps, R.string.skynox_mod_uncap_fps_desc,
+                groupName, ModuleCategory.OPTIMIZATION));
+        mods.add(create(activity, manager, overlayManager, ModIds.MOTION_BLUR,
+                R.string.skynox_mod_motion_blur, R.string.skynox_mod_motion_blur_desc,
+                groupName, ModuleCategory.VISUALS));
+        mods.add(create(activity, manager, overlayManager, ModIds.NO_HURT_CAM,
+                R.string.skynox_mod_no_hurt_cam, R.string.skynox_mod_no_hurt_cam_desc,
+                groupName, ModuleCategory.VISUALS));
+        mods.add(create(activity, manager, overlayManager, ModIds.PARTICLE_OPTIMIZER,
+                R.string.skynox_mod_particle_optimizer, R.string.skynox_mod_particle_optimizer_desc,
+                groupName, ModuleCategory.OPTIMIZATION));
+        mods.add(create(activity, manager, overlayManager, ModIds.COORDINATES_HUD,
+                R.string.skynox_mod_coordinates_hud, R.string.skynox_mod_coordinates_hud_desc,
+                groupName, ModuleCategory.HUD));
+        mods.add(create(activity, manager, overlayManager, ModIds.SPEED_HUD,
+                R.string.skynox_mod_speed_hud, R.string.skynox_mod_speed_hud_desc,
+                groupName, ModuleCategory.HUD));
+        mods.add(create(activity, manager, overlayManager, ModIds.FRAME_TIME_HUD,
+                R.string.skynox_mod_frame_time_hud, R.string.skynox_mod_frame_time_hud_desc,
+                groupName, ModuleCategory.HUD));
+        mods.add(create(activity, manager, overlayManager, ModIds.KEYSTROKES_HUD,
+                R.string.skynox_mod_keystrokes_hud, R.string.skynox_mod_keystrokes_hud_desc,
+                groupName, ModuleCategory.HUD));
 
         return mods;
     }
 
     private static UnifiedMod create(Activity activity, InbuiltModManager manager,
                                      InbuiltOverlayManager overlayManager, String id,
+                                     int nameRes, int descRes, String groupName,
+                                     ModuleCategory category) {
+        UnifiedMod result = create(activity, manager, overlayManager, id, nameRes, descRes, groupName);
+        result.setCategory(category);
+        return result;
+    }
+
+    private static UnifiedMod create(Activity activity, InbuiltModManager manager,
+                                     InbuiltOverlayManager overlayManager, String id,
                                      int nameRes, int descRes, String groupName) {
-        boolean active = overlayManager != null
-                ? overlayManager.isModActive(id)
-                : manager.resolveInbuiltModEnabled(id, false);
+        boolean active;
+        if (SkyNoxModules.isSkyNoxModule(id)) {
+            // These modules have no overlay button; their state lives in the module manager.
+            active = manager.resolveInbuiltModEnabled(id, false);
+        } else {
+            active = overlayManager != null
+                    ? overlayManager.isModActive(id)
+                    : manager.resolveInbuiltModEnabled(id, false);
+        }
         boolean customConfig = ModIds.MORE_BUTTONS.equals(id);
         UnifiedMod result = new UnifiedMod(
                 id,
@@ -118,11 +159,13 @@ public final class InbuiltModuleProvider {
                 customConfig,
                 GROUP_ID,
                 groupName,
-                (mod, enabled) -> setEnabled(manager, mod, enabled),
-                (mod, config, value) -> setConfig(manager, mod, config, value),
+                (mod, enabled) -> setEnabled(activity, manager, mod, enabled),
+                (mod, config, value) -> setConfig(activity, manager, mod, config, value),
                 ModIds.MORE_BUTTONS.equals(id) ? mod -> MoreButtonsEditor.show(activity) : null
         );
-        result.setLocalConfigSchema(createLocalConfigSchema(activity, result));
+        if (!result.getConfigEntries().isEmpty()) {
+            result.setLocalConfigSchema(createLocalConfigSchema(activity, result));
+        }
         return result;
     }
 
@@ -225,6 +268,16 @@ public final class InbuiltModuleProvider {
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
         if (ModIds.MORE_BUTTONS.equals(modId)) return configs;
+        if (SkyNoxModules.isSkyNoxModule(modId)) {
+            if (ModIds.MOTION_BLUR.equals(modId)) {
+                configs.add(config(SkyNoxModules.CONFIG_INTENSITY,
+                        context.getString(R.string.skynox_mod_motion_blur_intensity),
+                        UnifiedMod.ConfigType.SLIDER_INT,
+                        "45", "5", "85",
+                        String.valueOf(manager.getModInt(modId, SkyNoxModules.CONFIG_INTENSITY, 45))));
+            }
+            return configs;
+        }
         if (ModIds.POJAV_CONTROLS.equals(modId)) {
             configs.add(activationKeybind(context, manager, modId));
             configs.add(config(CFG_EDIT_CONTROLS,
@@ -264,6 +317,17 @@ public final class InbuiltModuleProvider {
                     UnifiedMod.ConfigType.TOGGLE,
                     "true", "", "",
                     String.valueOf(manager.isLauncherHudHideEnabled())));
+        }
+
+        if (ModIds.CPS_DISPLAY.equals(modId)) {
+            configs.add(config("show_left",
+                    context.getString(R.string.skynox_cps_show_left),
+                    UnifiedMod.ConfigType.TOGGLE, "true", "", "",
+                    String.valueOf(manager.getModBool(ModIds.CPS_DISPLAY, "show_left", true))));
+            configs.add(config("show_right",
+                    context.getString(R.string.skynox_cps_show_right),
+                    UnifiedMod.ConfigType.TOGGLE, "true", "", "",
+                    String.valueOf(manager.getModBool(ModIds.CPS_DISPLAY, "show_right", true))));
         }
 
         if (ModIds.HOTBAR_SLOT.equals(modId)) {
@@ -358,10 +422,18 @@ public final class InbuiltModuleProvider {
                     "5", "0", "100",
                     String.valueOf(manager.getGyroDeadzone())));
         }
-        if (!ModIds.CHICK_PET.equals(modId) && !ModIds.AUTO_SPRINT.equals(modId) && !ModIds.ZOOM.equals(modId)) {
+        if (!ModIds.CHICK_PET.equals(modId) && !ModIds.AUTO_SPRINT.equals(modId)
+                && !ModIds.ZOOM.equals(modId) && !isTelemetryHudMod(modId)) {
             configs.add(activationKeybind(context, manager, modId));
         }
         return configs;
+    }
+
+    private static boolean isTelemetryHudMod(String modId) {
+        return ModIds.COORDINATES_HUD.equals(modId)
+                || ModIds.SPEED_HUD.equals(modId)
+                || ModIds.FRAME_TIME_HUD.equals(modId)
+                || ModIds.KEYSTROKES_HUD.equals(modId);
     }
 
     private static UnifiedMod.ConfigEntry activationKeybind(Context context, InbuiltModManager manager, String modId) {
@@ -394,7 +466,11 @@ public final class InbuiltModuleProvider {
         return CFG_HOTBAR_SLOT_PREFIX + slot + "_" + setting;
     }
 
-    private static void setEnabled(InbuiltModManager manager, UnifiedMod mod, boolean enabled) {
+    private static void setEnabled(android.content.Context context, InbuiltModManager manager,
+                                   UnifiedMod mod, boolean enabled) {
+        if (SkyNoxModules.isSkyNoxModule(mod.getId())) {
+            SkyNoxModules.setEnabled(context, mod.getId(), enabled);
+        }
         manager.setInbuiltModEnabled(mod.getId(), enabled);
         InbuiltOverlayManager overlayManager = InbuiltOverlayManager.getInstance();
         if (overlayManager != null) {
@@ -402,8 +478,19 @@ public final class InbuiltModuleProvider {
         }
     }
 
-    private static void setConfig(InbuiltModManager manager, UnifiedMod mod, UnifiedMod.ConfigEntry config,
-                                  String value) {
+    private static void setConfig(android.content.Context context, InbuiltModManager manager,
+                                  UnifiedMod mod, UnifiedMod.ConfigEntry config, String value) {
+        if (SkyNoxModules.isSkyNoxModule(mod.getId())) {
+            SkyNoxModules.applyConfig(context, mod.getId(), config.key, value);
+            return;
+        }
+        if (ModIds.CPS_DISPLAY.equals(mod.getId())
+                && ("show_left".equals(config.key) || "show_right".equals(config.key))) {
+            manager.setModBool(ModIds.CPS_DISPLAY, config.key, parseBoolean(value));
+            InbuiltOverlayManager cpsManager = InbuiltOverlayManager.getInstance();
+            if (cpsManager != null) cpsManager.applyConfigurationChanges(ModIds.CPS_DISPLAY);
+            return;
+        }
         if (ModIds.HOTBAR_SLOT.equals(mod.getId()) && setHotbarSlotConfig(manager, config.key, value)) return;
         switch (config.key) {
             case CFG_ACTIVATION_KEYBIND:

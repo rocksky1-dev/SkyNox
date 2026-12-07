@@ -13,6 +13,8 @@ import org.levimc.launcher.core.packages.PackageService
 import org.levimc.launcher.core.mods.Mod
 import org.levimc.launcher.core.mods.ModManager
 import org.levimc.launcher.core.mods.ModNativeLoader
+import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxModules
+import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative
 import org.levimc.launcher.core.versions.GameVersion
 import org.levimc.launcher.preloader.PreloaderInput
 import org.levimc.launcher.preloader.PreloaderSignatureRulesManager
@@ -141,6 +143,24 @@ object MinecraftRuntimePreparer {
         listener.onLog("Loading native libraries")
         loadMinecraftLibraries(gameManager, version, listener, trace)
         PreloaderInput.prepareRuntime()
+
+        // Install the SkyNox native hooks and re-apply the module states the user saved.
+        // Failure here is reported, never hidden: the Mod Menu marks the affected modules
+        // Unsupported from the real hook mask.
+        try {
+            val hooksReady = SkyNoxNative.initHooks()
+            val hookMask = SkyNoxNative.getHookStatusMask()
+            trace.mark(
+                "SkyNox native hooks",
+                if (hooksReady) "ready (mask=$hookMask)" else "unavailable (mask=$hookMask)"
+            )
+            if (hooksReady) {
+                SkyNoxModules.applySavedSettings(context.applicationContext)
+            }
+        } catch (error: Throwable) {
+            trace.warning("SkyNox native hooks unavailable", error.message ?: error.javaClass.simpleName)
+        }
+
         trace.milestone("Native runtime ready")
 
         listener.onProgress(78, "Loading enabled mods")

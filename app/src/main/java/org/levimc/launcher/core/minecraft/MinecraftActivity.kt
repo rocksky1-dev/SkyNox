@@ -23,6 +23,7 @@ import org.levimc.launcher.core.crash.CrashReporter
 import org.levimc.launcher.core.mods.ModManager
 import org.levimc.launcher.core.mods.inbuilt.nativemod.PojavControlsMod
 import org.levimc.launcher.core.mods.inbuilt.overlay.InbuiltOverlayManager
+import org.levimc.launcher.core.mods.inbuilt.overlay.KeystrokesState
 import org.levimc.launcher.preloader.PreloaderInput
 import org.levimc.launcher.settings.FeatureSettings
 import org.levimc.launcher.util.LauncherBackgroundController
@@ -320,6 +321,9 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+            KeystrokesState.onKeyEvent(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
+        }
         val textInputActive = isTextWidgetActive() || preloaderTextInput?.hasFocus() == true
         if (textInputActive) {
             overlayManager?.releaseKeybinds()
@@ -477,6 +481,7 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun onPause() {
+        KeystrokesState.reset()
         overlayManager?.setActivityActive(false)
         overlayManager?.releaseModMenuShortcut()
         overlayManager?.releaseKeybinds()
@@ -493,6 +498,7 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         if (!hasFocus) {
+            KeystrokesState.reset()
             overlayManager?.releaseModMenuShortcut()
             overlayManager?.releaseKeybinds()
         }

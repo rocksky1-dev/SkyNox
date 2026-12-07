@@ -19,7 +19,6 @@ import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
 import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 public class CpsDisplayOverlay {
@@ -31,6 +30,7 @@ public class CpsDisplayOverlay {
     private final WindowManager windowManager;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<Double> clickTimes = new ArrayList<>();
+    private final List<Double> rightClickTimes = new ArrayList<>();
 
     private View overlayView;
     private TextView statsText;
@@ -39,6 +39,7 @@ public class CpsDisplayOverlay {
     private boolean runtimeActive = true;
     private boolean updatesRunning;
     private int lastDisplayValue = Integer.MIN_VALUE;
+    private String lastDisplayKey = "";
     private Runnable pendingShowRunnable;
 
     private float initialX, initialY;
@@ -64,10 +65,16 @@ public class CpsDisplayOverlay {
     }
 
     public void registerClick() {
+        registerClick(false);
+    }
+
+    public void registerClick(boolean rightButton) {
+        List<Double> target = rightButton ? rightClickTimes : clickTimes;
         synchronized (clickTimes) {
             double now = getTime();
             clickTimes.removeIf(time -> now - time > CPS_WINDOW);
-            clickTimes.add(now);
+            rightClickTimes.removeIf(time -> now - time > CPS_WINDOW);
+            target.add(now);
         }
     }
 
@@ -94,13 +101,13 @@ public class CpsDisplayOverlay {
         
         if (action == MotionEvent.ACTION_BUTTON_PRESS) {
             int buttonState = event.getButtonState();
-            if ((buttonState & MotionEvent.BUTTON_PRIMARY) != 0 && 
+            if ((buttonState & MotionEvent.BUTTON_PRIMARY) != 0 &&
                 (lastButtonState & MotionEvent.BUTTON_PRIMARY) == 0) {
-                registerClick();
+                registerClick(false);
             }
-            if ((buttonState & MotionEvent.BUTTON_SECONDARY) != 0 && 
+            if ((buttonState & MotionEvent.BUTTON_SECONDARY) != 0 &&
                 (lastButtonState & MotionEvent.BUTTON_SECONDARY) == 0) {
-                registerClick();
+                registerClick(true);
             }
             lastButtonState = buttonState;
             return true;
@@ -111,9 +118,9 @@ public class CpsDisplayOverlay {
         
         if (action == MotionEvent.ACTION_DOWN && event.getButtonState() != 0) {
             int buttonState = event.getButtonState();
-            if ((buttonState & MotionEvent.BUTTON_PRIMARY) != 0 && 
+            if ((buttonState & MotionEvent.BUTTON_PRIMARY) != 0 &&
                 (lastButtonState & MotionEvent.BUTTON_PRIMARY) == 0) {
-                registerClick();
+                registerClick(false);
                 lastButtonState = buttonState;
                 return true;
             }
@@ -127,15 +134,16 @@ public class CpsDisplayOverlay {
     }
 
     private int getCps() {
+        return getCps(false);
+    }
+
+    private int getCps(boolean rightButton) {
+        List<Double> target = rightButton ? rightClickTimes : clickTimes;
         synchronized (clickTimes) {
             double now = getTime();
-            Iterator<Double> it = clickTimes.iterator();
-            while (it.hasNext()) {
-                if (now - it.next() > CPS_WINDOW) {
-                    it.remove();
-                }
-            }
-            return clickTimes.size();
+            clickTimes.removeIf(time -> now - time > CPS_WINDOW);
+            rightClickTimes.removeIf(time -> now - time > CPS_WINDOW);
+            return target.size();
         }
     }
 
@@ -155,7 +163,7 @@ public class CpsDisplayOverlay {
         try {
             overlayView = LayoutInflater.from(activity).inflate(R.layout.overlay_stats_display, null);
             statsText = overlayView.findViewById(R.id.stats_text);
-            statsText.setText(activity.getString(R.string.mod_overlay_cps_value, 0));
+            statsText.setText(activity.getString(R.string.mod_overlay_cps_left_right, 0, 0));
 
             wmParams = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -194,7 +202,7 @@ public class CpsDisplayOverlay {
 
         overlayView = LayoutInflater.from(activity).inflate(R.layout.overlay_stats_display, null);
         statsText = overlayView.findViewById(R.id.stats_text);
-        statsText.setText(activity.getString(R.string.mod_overlay_cps_value, 0));
+        statsText.setText(activity.getString(R.string.mod_overlay_cps_left_right, 0, 0));
 
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -227,10 +235,23 @@ public class CpsDisplayOverlay {
 
     private void updateDisplay() {
         if (statsText == null) return;
-        int value = getCps();
-        if (lastDisplayValue == value) return;
-        lastDisplayValue = value;
-        statsText.setText(activity.getString(R.string.mod_overlay_cps_value, value));
+        InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+        boolean showLeft = manager.getModBool(ModIds.CPS_DISPLAY, "show_left", true);
+        boolean showRight = manager.getModBool(ModIds.CPS_DISPLAY, "show_right", true);
+        int left = showLeft ? getCps(false) : -1;
+        int right = showRight ? getCps(true) : -1;
+        String key = left + "|" + right;
+        if (key.equals(lastDisplayKey)) return;
+        lastDisplayKey = key;
+        if (showLeft && showRight) {
+            statsText.setText(activity.getString(R.string.mod_overlay_cps_left_right, left, right));
+        } else if (showLeft) {
+            statsText.setText(activity.getString(R.string.mod_overlay_cps_left, left));
+        } else if (showRight) {
+            statsText.setText(activity.getString(R.string.mod_overlay_cps_right, right));
+        } else {
+            statsText.setText(activity.getString(R.string.mod_overlay_value_unavailable));
+        }
         statsText.post(() -> { if (canUpdate()) clampCurrentPosition(false); });
     }
 

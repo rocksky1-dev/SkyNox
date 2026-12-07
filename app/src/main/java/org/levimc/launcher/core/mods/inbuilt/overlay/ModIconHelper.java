@@ -20,6 +20,14 @@ public class ModIconHelper {
             case ModIds.POJAV_CONTROLS -> R.drawable.ic_pojav_controls;
             case ModIds.MORE_BUTTONS -> R.drawable.ic_more_buttons_normal;
             case ModIds.HOTBAR_SLOT -> R.drawable.ic_hotbar_slot;
+            case ModIds.UNCAP_FPS -> R.drawable.ic_uncap_fps;
+            case ModIds.MOTION_BLUR -> R.drawable.ic_motion_blur;
+            case ModIds.NO_HURT_CAM -> R.drawable.ic_no_hurt_cam;
+            case ModIds.PARTICLE_OPTIMIZER -> R.drawable.ic_low_graphics;
+            case ModIds.COORDINATES_HUD -> R.drawable.ic_world_location;
+            case ModIds.SPEED_HUD -> R.drawable.ic_sprint_normal;
+            case ModIds.FRAME_TIME_HUD -> R.drawable.ic_monitor;
+            case ModIds.KEYSTROKES_HUD -> R.drawable.ic_keystrokes;
             default -> R.drawable.ic_settings;
         };
     }

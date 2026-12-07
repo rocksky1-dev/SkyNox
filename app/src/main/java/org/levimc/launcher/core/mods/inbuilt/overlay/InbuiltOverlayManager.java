@@ -55,6 +55,10 @@ public class InbuiltOverlayManager {
     private GyroOverlay gyroOverlay;
     private FpsDisplayOverlay fpsDisplayOverlay;
     private CpsDisplayOverlay cpsDisplayOverlay;
+    private TelemetryHudOverlay coordinatesHudOverlay;
+    private TelemetryHudOverlay speedHudOverlay;
+    private TelemetryHudOverlay frameTimeHudOverlay;
+    private TelemetryHudOverlay keystrokesHudOverlay;
     private ModMenuButton modMenuButton;
     private ModMenuOverlay modMenuOverlay;
     private boolean modMenuOpenedFromButton;
@@ -222,6 +226,10 @@ public class InbuiltOverlayManager {
         restorePersistedInbuiltModState(manager, ModIds.POJAV_CONTROLS);
         restorePersistedInbuiltModState(manager, ModIds.MORE_BUTTONS);
         restorePersistedInbuiltModState(manager, ModIds.HOTBAR_SLOT);
+        restorePersistedInbuiltModState(manager, ModIds.COORDINATES_HUD);
+        restorePersistedInbuiltModState(manager, ModIds.SPEED_HUD);
+        restorePersistedInbuiltModState(manager, ModIds.FRAME_TIME_HUD);
+        restorePersistedInbuiltModState(manager, ModIds.KEYSTROKES_HUD);
 
         modMenuButton = new ModMenuButton(activity);
         modMenuButton.show(START_X, nextY);
@@ -230,6 +238,12 @@ public class InbuiltOverlayManager {
     }
 
     private void restorePersistedInbuiltModState(InbuiltModManager manager, String modId) {
+        boolean telemetry = ModIds.COORDINATES_HUD.equals(modId)
+                || ModIds.SPEED_HUD.equals(modId)
+                || ModIds.FRAME_TIME_HUD.equals(modId);
+        if (telemetry && !TelemetryHudOverlay.isSupported(modId)) {
+            return;
+        }
         if (manager.resolveInbuiltModEnabled(modId, false)) {
             handleModToggle(modId, true);
         }
@@ -351,6 +365,34 @@ public class InbuiltOverlayManager {
                     cpsDisplayOverlay.show(savedX, savedY);
                 }
                 break;
+            case ModIds.COORDINATES_HUD:
+                if (coordinatesHudOverlay == null) {
+                    coordinatesHudOverlay = new TelemetryHudOverlay(activity,
+                            TelemetryHudOverlay.Kind.COORDINATES, ModIds.COORDINATES_HUD);
+                    coordinatesHudOverlay.show(savedX, savedY);
+                }
+                break;
+            case ModIds.SPEED_HUD:
+                if (speedHudOverlay == null) {
+                    speedHudOverlay = new TelemetryHudOverlay(activity,
+                            TelemetryHudOverlay.Kind.SPEED, ModIds.SPEED_HUD);
+                    speedHudOverlay.show(savedX, savedY);
+                }
+                break;
+            case ModIds.FRAME_TIME_HUD:
+                if (frameTimeHudOverlay == null) {
+                    frameTimeHudOverlay = new TelemetryHudOverlay(activity,
+                            TelemetryHudOverlay.Kind.FRAME_TIME, ModIds.FRAME_TIME_HUD);
+                    frameTimeHudOverlay.show(savedX, savedY);
+                }
+                break;
+            case ModIds.KEYSTROKES_HUD:
+                if (keystrokesHudOverlay == null) {
+                    keystrokesHudOverlay = new TelemetryHudOverlay(activity,
+                            TelemetryHudOverlay.Kind.KEYSTROKES, ModIds.KEYSTROKES_HUD);
+                    keystrokesHudOverlay.show(savedX, savedY);
+                }
+                break;
             case ModIds.SNAPLOOK:
                 snaplookOverlay = (SnaplookOverlay) getKeybindController(ModIds.SNAPLOOK);
                 snaplookOverlay.show(savedX, savedY);
@@ -431,6 +473,38 @@ public class InbuiltOverlayManager {
             if (cpsDisplayOverlay != null) {
                 cpsDisplayOverlay.hide();
                 cpsDisplayOverlay = null;
+            }
+            return;
+        }
+
+        if (modId.equals(ModIds.COORDINATES_HUD)) {
+            if (coordinatesHudOverlay != null) {
+                coordinatesHudOverlay.hide();
+                coordinatesHudOverlay = null;
+            }
+            return;
+        }
+
+        if (modId.equals(ModIds.SPEED_HUD)) {
+            if (speedHudOverlay != null) {
+                speedHudOverlay.hide();
+                speedHudOverlay = null;
+            }
+            return;
+        }
+
+        if (modId.equals(ModIds.FRAME_TIME_HUD)) {
+            if (frameTimeHudOverlay != null) {
+                frameTimeHudOverlay.hide();
+                frameTimeHudOverlay = null;
+            }
+            return;
+        }
+
+        if (modId.equals(ModIds.KEYSTROKES_HUD)) {
+            if (keystrokesHudOverlay != null) {
+                keystrokesHudOverlay.hide();
+                keystrokesHudOverlay = null;
             }
             return;
         }
@@ -752,6 +826,22 @@ public class InbuiltOverlayManager {
             cpsDisplayOverlay.hide();
             cpsDisplayOverlay = null;
         }
+        if (coordinatesHudOverlay != null) {
+            coordinatesHudOverlay.hide();
+            coordinatesHudOverlay = null;
+        }
+        if (speedHudOverlay != null) {
+            speedHudOverlay.hide();
+            speedHudOverlay = null;
+        }
+        if (frameTimeHudOverlay != null) {
+            frameTimeHudOverlay.hide();
+            frameTimeHudOverlay = null;
+        }
+        if (keystrokesHudOverlay != null) {
+            keystrokesHudOverlay.hide();
+            keystrokesHudOverlay = null;
+        }
         if (snaplookOverlay != null) {
             snaplookOverlay.hide();
             snaplookOverlay = null;
@@ -908,6 +998,10 @@ public class InbuiltOverlayManager {
     }
 
     public void applyConfigurationChanges(String modId) {
+        TelemetryHudOverlay telemetry = telemetryOverlay(modId);
+        if (telemetry != null) {
+            telemetry.applyConfigurationChanges();
+        }
         BaseOverlayButton overlay = modOverlayMap.get(modId);
         if (overlay != null) {
             overlay.applyConfigurationChanges();
@@ -939,6 +1033,33 @@ public class InbuiltOverlayManager {
         }
     }
 
+    private void setTelemetryVisibility(TelemetryHudOverlay overlay, String modId,
+                                        boolean hideLauncherOverlays, boolean inbuiltVisible,
+                                        InbuiltModManager manager) {
+        if (overlay == null) return;
+        int visibility = !hideLauncherOverlays
+                && (inbuiltVisible || manager.isOverlayShowEverywhere(modId))
+                ? android.view.View.VISIBLE
+                : android.view.View.GONE;
+        overlay.setVisibility(visibility);
+    }
+
+    private TelemetryHudOverlay telemetryOverlay(String modId) {
+        if (modId == null) return null;
+        switch (modId) {
+            case ModIds.COORDINATES_HUD:
+                return coordinatesHudOverlay;
+            case ModIds.SPEED_HUD:
+                return speedHudOverlay;
+            case ModIds.FRAME_TIME_HUD:
+                return frameTimeHudOverlay;
+            case ModIds.KEYSTROKES_HUD:
+                return keystrokesHudOverlay;
+            default:
+                return null;
+        }
+    }
+
     public void setHudEditorMode(boolean active) {
         if (active) releaseKeybinds();
         hudEditorMode = active;
@@ -951,6 +1072,10 @@ public class InbuiltOverlayManager {
         if (cpsDisplayOverlay != null) {
             cpsDisplayOverlay.setHudEditorMode(active);
         }
+        if (coordinatesHudOverlay != null) coordinatesHudOverlay.setHudEditorMode(active);
+        if (speedHudOverlay != null) speedHudOverlay.setHudEditorMode(active);
+        if (frameTimeHudOverlay != null) frameTimeHudOverlay.setHudEditorMode(active);
+        if (keystrokesHudOverlay != null) keystrokesHudOverlay.setHudEditorMode(active);
         if (hudOverlay != null) {
             hudOverlay.setHudEditorMode(active);
         }
@@ -1037,6 +1162,9 @@ public class InbuiltOverlayManager {
                 fpsDisplayOverlay.applyConfigurationChanges();
             } else if (selectedDisplayModId.equals(ModIds.CPS_DISPLAY) && cpsDisplayOverlay != null) {
                 cpsDisplayOverlay.applyConfigurationChanges();
+            } else {
+                TelemetryHudOverlay telemetry = telemetryOverlay(selectedDisplayModId);
+                if (telemetry != null) telemetry.applyConfigurationChanges();
             }
         }
     }
@@ -1153,6 +1281,10 @@ public class InbuiltOverlayManager {
         if (hudOverlay != null) hudOverlay.setRuntimeActive(active);
         if (fpsDisplayOverlay != null) fpsDisplayOverlay.setRuntimeActive(active);
         if (cpsDisplayOverlay != null) cpsDisplayOverlay.setRuntimeActive(active);
+        if (coordinatesHudOverlay != null) coordinatesHudOverlay.setRuntimeActive(active);
+        if (speedHudOverlay != null) speedHudOverlay.setRuntimeActive(active);
+        if (frameTimeHudOverlay != null) frameTimeHudOverlay.setRuntimeActive(active);
+        if (keystrokesHudOverlay != null) keystrokesHudOverlay.setRuntimeActive(active);
         if (chickPetOverlay != null) chickPetOverlay.setRuntimeActive(active);
         if (gyroOverlay != null) gyroOverlay.setRuntimeActive(active);
         if (!active) {
@@ -1209,6 +1341,10 @@ public class InbuiltOverlayManager {
         }
         stateHash = 31L * stateHash + (fpsDisplayOverlay == null ? 0L : System.identityHashCode(fpsDisplayOverlay));
         stateHash = 31L * stateHash + (cpsDisplayOverlay == null ? 0L : System.identityHashCode(cpsDisplayOverlay));
+        stateHash = 31L * stateHash + (coordinatesHudOverlay == null ? 0L : System.identityHashCode(coordinatesHudOverlay));
+        stateHash = 31L * stateHash + (speedHudOverlay == null ? 0L : System.identityHashCode(speedHudOverlay));
+        stateHash = 31L * stateHash + (frameTimeHudOverlay == null ? 0L : System.identityHashCode(frameTimeHudOverlay));
+        stateHash = 31L * stateHash + (keystrokesHudOverlay == null ? 0L : System.identityHashCode(keystrokesHudOverlay));
         stateHash = 31L * stateHash + (chickPetOverlay == null ? 0L : System.identityHashCode(chickPetOverlay));
         stateHash = 31L * stateHash + (modMenuButton == null ? 0L : System.identityHashCode(modMenuButton));
         stateHash = 31L * stateHash + (hudOverlay == null ? 0L : System.identityHashCode(hudOverlay));
@@ -1275,6 +1411,15 @@ public class InbuiltOverlayManager {
                         : android.view.View.GONE;
                 cpsDisplayOverlay.setVisibility(visibility);
             }
+
+            setTelemetryVisibility(coordinatesHudOverlay, ModIds.COORDINATES_HUD,
+                    hideLauncherOverlays, inbuiltVisible, manager);
+            setTelemetryVisibility(speedHudOverlay, ModIds.SPEED_HUD,
+                    hideLauncherOverlays, inbuiltVisible, manager);
+            setTelemetryVisibility(frameTimeHudOverlay, ModIds.FRAME_TIME_HUD,
+                    hideLauncherOverlays, inbuiltVisible, manager);
+            setTelemetryVisibility(keystrokesHudOverlay, ModIds.KEYSTROKES_HUD,
+                    hideLauncherOverlays, inbuiltVisible, manager);
         });
     }
 }

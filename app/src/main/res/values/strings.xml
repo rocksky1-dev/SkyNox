@@ -666,7 +666,7 @@
     <string name="inbuilt_mod_fps_display">FPS Display</string>
     <string name="inbuilt_mod_fps_display_desc">Shows current frames per second</string>
     <string name="inbuilt_mod_cps_display">CPS Display</string>
-    <string name="inbuilt_mod_cps_display_desc">Shows clicks per second</string>
+    <string name="inbuilt_mod_cps_display_desc">Shows left and right clicks per second from input events received by the launcher</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>
     <string name="inbuilt_mod_snaplook_desc">Hold to quickly look behind you (third person front)</string>
     <string name="inbuilt_mod_virtual_cursor">Virtual Cursor</string>
@@ -747,6 +747,57 @@
     <string name="mod_menu_active_desc">All inbuilt mods are now accessible through the in-game Mod Menu. Disable Mod Menu to add individual overlay buttons.</string>
     <string name="mod_status_enabled">Enabled</string>
     <string name="mod_status_disabled">Disabled</string>
+
+    <!-- SkyNox compatibility and module categories -->
+    <string name="skynox_category_all">All</string>
+    <string name="skynox_category_pvp">PvP</string>
+    <string name="skynox_category_survival">Survival</string>
+    <string name="skynox_category_optimization">Optimization</string>
+    <string name="skynox_category_hud">HUD</string>
+    <string name="skynox_category_visuals">Visuals</string>
+    <string name="skynox_category_interface">Interface</string>
+    <string name="skynox_category_utility">Utility</string>
+    <string name="skynox_category_other">Other</string>
+    <string name="skynox_compat_supported">Supported</string>
+    <string name="skynox_compat_experimental">Experimental</string>
+    <string name="skynox_compat_unsupported">Unsupported</string>
+    <string name="skynox_compat_reason_external">Compatibility is declared by the mod author and is not verified by SkyNox.</string>
+    <string name="skynox_compat_reason_unknown_version">The Minecraft version could not be detected, so compatibility cannot be verified.</string>
+    <string name="skynox_compat_reason_min_version">Minecraft %1$s is older than the supported minimum (%2$s).</string>
+    <string name="skynox_compat_reason_native_unavailable">The native module library is not loaded for this Minecraft build.</string>
+    <string name="skynox_compat_reason_native_unverified">Native module loaded, but behavior on Minecraft %1$s has not been verified.</string>
+    <string name="skynox_compat_reason_hook_library_missing">SkyNox native hooks are not loaded in this session.</string>
+    <string name="skynox_compat_reason_hook_missing">The required native hook was not installed for this Minecraft build.</string>
+    <string name="skynox_compat_reason_hook_unverified">Native hook installed, but behavior on Minecraft %1$s has not been verified.</string>
+    <string name="skynox_mod_meta">%1$s · %2$s</string>
+
+    <!-- SkyNox native modules -->
+    <string name="skynox_mod_uncap_fps">Uncap FPS</string>
+    <string name="skynox_mod_uncap_fps_desc">Requests the highest frame rate the device allows by disabling the render swap interval. Actual FPS still depends on the device; a 120 Hz screen does not guarantee 120 FPS.</string>
+    <string name="skynox_mod_motion_blur">Motion Blur</string>
+    <string name="skynox_mod_motion_blur_desc">Adds a configurable motion blur pass on top of rendered frames. Experimental and may cost performance.</string>
+    <string name="skynox_mod_motion_blur_intensity">Blur intensity (%)</string>
+    <string name="skynox_mod_no_hurt_cam">No Hurt Camera</string>
+    <string name="skynox_mod_no_hurt_cam_desc">Removes the camera shake applied when the player takes damage.</string>
+    <string name="skynox_mod_particle_optimizer">Particle Optimizer</string>
+    <string name="skynox_mod_particle_optimizer_desc">Skips half of the particle update ticks to reduce particle load. Visible particles may update less smoothly.</string>
+    <string name="skynox_mod_coordinates_hud">Coordinates HUD</string>
+    <string name="skynox_mod_coordinates_hud_desc">Shows the camera position from the game camera hook. In third-person view this is the camera position, not the player position.</string>
+    <string name="skynox_mod_speed_hud">Speed HUD</string>
+    <string name="skynox_mod_speed_hud_desc">Shows horizontal movement speed in blocks per second, calculated from camera position samples.</string>
+    <string name="skynox_mod_frame_time_hud">Frame Time HUD</string>
+    <string name="skynox_mod_frame_time_hud_desc">Shows the measured render frame duration in milliseconds from the EGL swap hook.</string>
+    <string name="skynox_mod_keystrokes_hud">Keystrokes HUD</string>
+    <string name="skynox_mod_keystrokes_hud_desc">Shows W, A, S, D, Space, Shift and Ctrl from physical key events received by the launcher. On-screen Minecraft controls are not mirrored.</string>
+    <string name="mod_overlay_value_unavailable">—</string>
+    <string name="mod_overlay_coordinates_value">X %1$.1f\nY %2$.1f\nZ %3$.1f</string>
+    <string name="mod_overlay_speed_value">%1$.1f blocks/s</string>
+    <string name="mod_overlay_frame_time_value">%1$.1f ms</string>
+    <string name="mod_overlay_cps_left_right">LMB: %1$d\nRMB: %2$d</string>
+    <string name="mod_overlay_cps_left">LMB: %1$d</string>
+    <string name="mod_overlay_cps_right">RMB: %1$d</string>
+    <string name="skynox_cps_show_left">Show left clicks</string>
+    <string name="skynox_cps_show_right">Show right clicks</string>
     <string name="mod_notification_enabled">%s enabled</string>
     <string name="mod_overlay_fps_unknown">FPS: --</string>
     <string name="mod_overlay_fps_value">FPS: %1$d</string>

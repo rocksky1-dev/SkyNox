@@ -34,6 +34,8 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.levimc.launcher.R;
+import org.levimc.launcher.core.compat.CompatibilityRegistry;
+import org.levimc.launcher.core.compat.ModuleCategory;
 import org.levimc.launcher.core.mods.inbuilt.ExternalModuleProvider;
 import org.levimc.launcher.core.mods.inbuilt.InbuiltModuleProvider;
 import org.levimc.launcher.core.mods.inbuilt.UnifiedMod;
@@ -53,7 +55,14 @@ public class ModMenuOverlay {
         FAVORITES,
         ENABLED,
         INBUILT,
-        EXTERNAL
+        EXTERNAL,
+        PVP,
+        SURVIVAL,
+        OPTIMIZATION,
+        HUD,
+        VISUALS,
+        INTERFACE,
+        UTILITY
     }
 
     private enum MenuSection {
@@ -90,6 +99,7 @@ public class ModMenuOverlay {
     private TextView navModules, navSettings, navHudEditor;
     private ImageButton compactNavModules, compactNavSettings, compactNavHudEditor;
     private TextView filterAll, filterFavorites, filterEnabled, filterInbuilt, filterExternal;
+    private TextView filterPvp, filterSurvival, filterOptimization, filterHud, filterVisuals, filterInterface, filterUtility;
     private TextView moduleCountText, emptyStateText;
     private TextView compactFilterSelector, compactModuleCount;
     private View settingsContainer;
@@ -329,6 +339,13 @@ public class ModMenuOverlay {
         filterEnabled = overlayView.findViewById(R.id.filter_enabled);
         filterInbuilt = overlayView.findViewById(R.id.filter_inbuilt);
         filterExternal = overlayView.findViewById(R.id.filter_external);
+        filterPvp = overlayView.findViewById(R.id.filter_pvp);
+        filterSurvival = overlayView.findViewById(R.id.filter_survival);
+        filterOptimization = overlayView.findViewById(R.id.filter_optimization);
+        filterHud = overlayView.findViewById(R.id.filter_hud);
+        filterVisuals = overlayView.findViewById(R.id.filter_visuals);
+        filterInterface = overlayView.findViewById(R.id.filter_interface);
+        filterUtility = overlayView.findViewById(R.id.filter_utility);
         moduleCountText = overlayView.findViewById(R.id.module_count_text);
         settingsContainer = overlayView.findViewById(R.id.settings_container);
         modulesContainer = overlayView.findViewById(R.id.modules_container);
@@ -1065,6 +1082,20 @@ public class ModMenuOverlay {
                 return R.string.mod_menu_filter_inbuilt;
             case EXTERNAL:
                 return R.string.mod_menu_filter_external;
+            case PVP:
+                return ModuleCategory.PVP.labelRes();
+            case SURVIVAL:
+                return ModuleCategory.SURVIVAL.labelRes();
+            case OPTIMIZATION:
+                return ModuleCategory.OPTIMIZATION.labelRes();
+            case HUD:
+                return ModuleCategory.HUD.labelRes();
+            case VISUALS:
+                return ModuleCategory.VISUALS.labelRes();
+            case INTERFACE:
+                return ModuleCategory.INTERFACE.labelRes();
+            case UTILITY:
+                return ModuleCategory.UTILITY.labelRes();
             case ALL:
             default:
                 return R.string.filter_all;
@@ -1090,6 +1121,27 @@ public class ModMenuOverlay {
         }
         if (filterExternal != null) {
             filterExternal.setOnClickListener(v -> setModuleFilter(ModuleFilter.EXTERNAL));
+        }
+        if (filterPvp != null) {
+            filterPvp.setOnClickListener(v -> setModuleFilter(ModuleFilter.PVP));
+        }
+        if (filterSurvival != null) {
+            filterSurvival.setOnClickListener(v -> setModuleFilter(ModuleFilter.SURVIVAL));
+        }
+        if (filterOptimization != null) {
+            filterOptimization.setOnClickListener(v -> setModuleFilter(ModuleFilter.OPTIMIZATION));
+        }
+        if (filterHud != null) {
+            filterHud.setOnClickListener(v -> setModuleFilter(ModuleFilter.HUD));
+        }
+        if (filterVisuals != null) {
+            filterVisuals.setOnClickListener(v -> setModuleFilter(ModuleFilter.VISUALS));
+        }
+        if (filterInterface != null) {
+            filterInterface.setOnClickListener(v -> setModuleFilter(ModuleFilter.INTERFACE));
+        }
+        if (filterUtility != null) {
+            filterUtility.setOnClickListener(v -> setModuleFilter(ModuleFilter.UTILITY));
         }
         updateFilterButtons();
     }
@@ -1135,6 +1187,20 @@ public class ModMenuOverlay {
                 return mod.getSource() == UnifiedMod.Source.INBUILT;
             case EXTERNAL:
                 return mod.getSource() == UnifiedMod.Source.EXTERNAL;
+            case PVP:
+                return mod.getCategory() == ModuleCategory.PVP;
+            case SURVIVAL:
+                return mod.getCategory() == ModuleCategory.SURVIVAL;
+            case OPTIMIZATION:
+                return mod.getCategory() == ModuleCategory.OPTIMIZATION;
+            case HUD:
+                return mod.getCategory() == ModuleCategory.HUD;
+            case VISUALS:
+                return mod.getCategory() == ModuleCategory.VISUALS;
+            case INTERFACE:
+                return mod.getCategory() == ModuleCategory.INTERFACE;
+            case UTILITY:
+                return mod.getCategory() == ModuleCategory.UTILITY;
             case ALL:
             default:
                 return true;
@@ -1149,7 +1215,12 @@ public class ModMenuOverlay {
             safeString(mod.getId()) + " " +
             safeString(mod.getModId()) + " " +
             safeString(mod.getGroupName()) + " " +
-            safeString(mod.getGroupId())
+            safeString(mod.getGroupId()) + " " +
+            activity.getString(mod.getCategory().labelRes()) + " " +
+            (mod.getCompatibility() != null
+                ? activity.getString(mod.getCompatibility().getState().labelRes()) + " "
+                    + safeString(mod.getCompatibility().getDetail())
+                : "")
         ).toLowerCase(Locale.ROOT);
         return searchText.contains(query);
     }
@@ -1168,6 +1239,13 @@ public class ModMenuOverlay {
         updateFilterButton(filterEnabled, activeFilter == ModuleFilter.ENABLED);
         updateFilterButton(filterInbuilt, activeFilter == ModuleFilter.INBUILT);
         updateFilterButton(filterExternal, activeFilter == ModuleFilter.EXTERNAL);
+        updateFilterButton(filterPvp, activeFilter == ModuleFilter.PVP);
+        updateFilterButton(filterSurvival, activeFilter == ModuleFilter.SURVIVAL);
+        updateFilterButton(filterOptimization, activeFilter == ModuleFilter.OPTIMIZATION);
+        updateFilterButton(filterHud, activeFilter == ModuleFilter.HUD);
+        updateFilterButton(filterVisuals, activeFilter == ModuleFilter.VISUALS);
+        updateFilterButton(filterInterface, activeFilter == ModuleFilter.INTERFACE);
+        updateFilterButton(filterUtility, activeFilter == ModuleFilter.UTILITY);
         updateCompactFilterSelector();
     }
 
@@ -1215,8 +1293,14 @@ public class ModMenuOverlay {
         favoriteKeys.addAll(manager.getFavoriteModKeys());
         allMods.addAll(InbuiltModuleProvider.load(activity));
         allMods.addAll(ExternalModuleProvider.load(activity));
+        CompatibilityRegistry.apply(allMods, activity, currentMinecraftVersion());
 
         applyFilters();
+    }
+
+    private String currentMinecraftVersion() {
+        android.content.Intent intent = activity.getIntent();
+        return intent == null ? "" : intent.getStringExtra("MINECRAFT_VERSION");
     }
     
     private void filterMods(String query) {

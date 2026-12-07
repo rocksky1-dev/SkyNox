@@ -6,6 +6,9 @@ import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.levimc.launcher.core.compat.ModuleCategory;
+import org.levimc.launcher.core.compat.ModuleCompatibility;
+
 public class UnifiedMod {
 
     public enum Source {
@@ -77,6 +80,8 @@ public class UnifiedMod {
     private RuntimeConfigSchema localConfigSchema;
     private long runtimeConfigSchemaRevision;
     private final Map<String, String> runtimeConfigValues = new HashMap<>();
+    private ModuleCategory category = ModuleCategory.OTHER;
+    private ModuleCompatibility compatibility;
 
     public UnifiedMod(String id, String name, String description, String modId,
                       Source source, boolean enabled, List<ConfigEntry> configEntries,
@@ -122,6 +127,14 @@ public class UnifiedMod {
     public void setLocalConfigSchema(RuntimeConfigSchema schema) { localConfigSchema = schema; }
     public long getRuntimeConfigSchemaRevision() { return runtimeConfigSchemaRevision; }
     public void setRuntimeConfigSchemaRevision(long revision) { runtimeConfigSchemaRevision = Math.max(0L, revision); }
+
+    public ModuleCategory getCategory() { return category; }
+    public void setCategory(ModuleCategory category) {
+        this.category = category == null ? ModuleCategory.OTHER : category;
+    }
+
+    public ModuleCompatibility getCompatibility() { return compatibility; }
+    public void setCompatibility(ModuleCompatibility compatibility) { this.compatibility = compatibility; }
 
     public boolean openCustomConfig() {
         if (configOpenHandler == null) return false;
