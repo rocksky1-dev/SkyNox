@@ -1,0 +1,1 @@
+{"namespace":"scoreboard","scoreboard_sidebar/main/lists/scores":{"bindings":[{"binding_name":"#scoreboard_sidebar_size","binding_type":"global","binding_name_override":"#collection_length"},{"binding_type":"view","source_control_name":"glacier_hide_scoreboard_numbers","source_property_name":"(not #toggle_state)","target_property_name":"#visible"}]}}

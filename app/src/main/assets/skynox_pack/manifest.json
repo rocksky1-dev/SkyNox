@@ -1,29 +1,28 @@
 {
     "format_version": 2,
     "header": {
-        "name": "SkyNox Default Pack",
-        "description": "§dSkyNox Default Pack §7— §fClean UI, Animations & Modules.\n§7Powered by §cSkyNox Client §7| Discord: §bdiscord.gg/skynox",
-        "uuid": "a4f8b1c2-5d3e-4f9a-8b1c-7e2d3f4a5b6c",
+        "name": "\u00a7cSky\u00a7dNox",
+        "description": "\u00a7cSkyNox Default Pack\n\u00a77By \u00a7d@RockSky1\n\n\u00a7fClean & Optimized PvP Client UI with SkyNox Shader Panorama and Light Red-Purple Theme.\n\n\u00a7dDiscord: \u00a7bhttps://discord.gg/Skynox",
+        "uuid": "f507792b-4da5-4d83-9f90-17cb50e36b7f",
         "version": [
-            6,
-            2,
+            1,
+            0,
             0
         ],
         "min_engine_version": [
             1,
-            21,
+            26,
             0
         ],
-        "author": "RockSky1",
-        "pack_optimization_version": "0.1.0"
+        "author": "RockSky1"
     },
     "modules": [
         {
             "type": "resources",
-            "uuid": "b5e9c2d3-6e4f-4a0b-9c2d-8f3e4a5b6c7d",
+            "uuid": "08ba05e1-685f-4a92-bfef-5f2f7d25effb",
             "version": [
-                6,
-                2,
+                1,
+                0,
                 0
             ]
         }

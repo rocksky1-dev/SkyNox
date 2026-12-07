@@ -1,0 +1,1 @@
+{"namespace":"glacier_hud","glacier_offhandhud@gc.drag_bg_template":{"$drag_af":"$offhandhud_anchor","$drag_bg_content":"glacier_hud.glacier_offhandhud_content","$drag_sz":[20,20],"$drag_off":"$offhandhud_offset","$drag_bg_binding_name":"glacier_offhandhud_toggle"},"glacier_offhandhud_content@gc.lpr":{"size":[20,20],"$af":"bottom_middle","offset":[0,8233]}}

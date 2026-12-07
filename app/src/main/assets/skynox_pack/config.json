@@ -3,8 +3,8 @@
     "mod_menu_config@gc.pnl": {
         /* Modules Config */
         "$armorhud": false,
-        "$armorhud_anchor|default": "right_middle",
-        "$armorhud_offset|default": [ -5, -10 ],
+        "$armorhud_anchor|default": "bottom_middle",
+        "$armorhud_offset|default": [ -128, -28 ],
 
         "$bowindicator": false,
         "$bowindicator_opacity|default": 0.7,
@@ -131,11 +131,11 @@
         "$mainhandhud_offset|default": [ -23, -73 ],
 
         "$mobileshortcuts": true,
-        "$hide_f1button": false,
+        "$hide_f1button": true,
         "$f1button_size|default": [ 18, 18 ],
         "$f1button_anchor|default": "top_middle",
         "$f1button_offset|default": [ 66.5, 1 ],
-        "$hide_f8button": false,
+        "$hide_f8button": true,
         "$f8button_size|default": [ 18, 18 ],
         "$f8button_anchor|default": "top_middle",
         "$f8button_offset|default": [ -47.5, 1 ],
@@ -156,7 +156,7 @@
         "$hide_playeravatars|default": false,
         "$playerlist_opacity|default": 0.7,
         "$playerlist_mobile_button_anchor|default": "top_middle",
-        "$playerlist_mobile_button_offset|default": [ 47.5, 1 ],
+        "$playerlist_mobile_button_offset|default": [ -47.5, 1 ],
         "$playerlist_mobile_button_size|default": [ 18, 18 ],
 
         "$safezoneviewer": false,
@@ -261,8 +261,8 @@
     "container_config@gc.pnl": {
         "$force_autoplace_mode": false,
         "$hide_container_durability": false,
-        "$hide_hover_item_id": false,
-        "$hide_hover_item_aux_id": false,
+        "$hide_hover_item_id": true,
+        "$hide_hover_item_aux_id": true,
         "$hide_suspicious_stew_info": false,
         
 /*DISCLAIMER: Do not touch these Item IDs or the pack can break, this is only for the Devs to edit. If you edit them and complain then you'll be talking to a wall. */

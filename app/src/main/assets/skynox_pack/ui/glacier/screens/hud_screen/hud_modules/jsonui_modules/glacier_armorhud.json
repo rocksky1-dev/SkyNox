@@ -1,0 +1,1 @@
+{"namespace":"glacier_hud","glacier_armorhud@gc.drag_template":{"$drag_af":"$armorhud_anchor","$drag_content":"glacier_hud.glacier_armorhud_content","$drag_sz":[32,64],"$drag_off":"$armorhud_offset","$drag_binding_name":"glacier_armorhud_toggle"},"glacier_armorhud_content@gc.lpr":{"size":[32,64]}}
