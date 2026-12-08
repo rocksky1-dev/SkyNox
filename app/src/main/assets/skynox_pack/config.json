@@ -5,6 +5,8 @@
         "$armorhud": false,
         "$armorhud_anchor|default": "bottom_middle",
         "$armorhud_offset|default": [ -128, -28 ],
+        "$armorhud_show_numbers|default": false,
+        "$armorhud_size|default": 18,
 
         "$bowindicator": false,
         "$bowindicator_opacity|default": 0.7,

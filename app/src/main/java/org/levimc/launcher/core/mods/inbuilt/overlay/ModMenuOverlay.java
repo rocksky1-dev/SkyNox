@@ -401,7 +401,13 @@ public class ModMenuOverlay {
         View btnHudReset = overlayView.findViewById(R.id.btn_hud_reset);
         if (btnHudReset != null) {
             btnHudReset.setOnClickListener(v -> {
-                InbuiltOverlayManager.getInstance().resetAllPositionsToCenter();
+                InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+                manager.resetAllOverlayLayouts();
+                InbuiltOverlayManager overlayManager = InbuiltOverlayManager.getInstance();
+                if (overlayManager != null) {
+                    overlayManager.resetAllPositionsToCenter();
+                    overlayManager.refreshRuntimeVisibility();
+                }
             });
         }
 

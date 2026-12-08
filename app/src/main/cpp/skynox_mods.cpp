@@ -13,6 +13,8 @@
 #include <atomic>
 #include <chrono>
 
+#include "skylibs/include/skylibs.h"
+
 #define LOG_TAG "SkyNoxMods"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, LOG_TAG, __VA_ARGS__)
@@ -62,10 +64,6 @@ namespace {
 
     std::atomic<bool> g_hookInstalled{false};
     std::atomic<bool> g_mcpeHooksInstalled{false};
-    std::atomic<bool> g_uncapVsync{false};
-    std::atomic<bool> g_gpuPerfApplied{false};
-    std::atomic<bool> g_motionBlurEnabled{false};
-    std::atomic<float> g_motionBlurIntensity{0.42f};
     std::atomic<bool> g_noHurtCam{false};
     std::atomic<bool> g_thirdPersonNametag{false};
     std::atomic<bool> g_particleOptimizer{false};
@@ -80,6 +78,10 @@ namespace {
     std::atomic<int> g_nativeFps{0};
     std::atomic<int64_t> g_lastHudActiveMs{0};
     std::atomic<int64_t> g_lastPotionActiveMs{0};
+    std::atomic<int64_t> g_lastCamUpdateMs{0};
+    std::atomic<int64_t> g_gameplaySignalMs{0};
+    std::atomic<float> g_camFrameDelta{0.0f};
+    std::atomic<int64_t> g_camFrameDeltaAtMs{0};
     std::atomic<float> g_camX{0.0f};
     std::atomic<float> g_camY{64.0f};
     std::atomic<float> g_camZ{0.0f};
@@ -98,23 +100,19 @@ namespace {
     EglSwapBuffersFn g_origEglSwapBuffers = nullptr;
     std::chrono::steady_clock::time_point g_lastSwapTime{};
     bool g_hasLastSwap = false;
+    std::atomic<bool> g_uncapApplied{false};
+    uint32_t g_uncapReapplyCounter = 0;
     int g_fpsCounter = 0;
     std::chrono::steady_clock::time_point g_fpsWindowStart{};
 
     float g_prevCamX = 0.0f, g_prevCamY = 64.0f, g_prevCamZ = 0.0f;
     int64_t g_prevCamTimeMs = 0;
+    float g_blurPrevX = 0.0f, g_blurPrevY = 64.0f, g_blurPrevZ = 0.0f;
+    int64_t g_blurPrevTimeMs = 0;
     uint32_t g_particleFrameCounter = 0;
 
-    // GLES Motion Blur state (used only on render thread)
-    GLuint g_blurProg = 0;
-    GLuint g_blurTex = 0;
-    GLuint g_blurVbo = 0;
-    GLint g_blurLocPos = -1;
-    GLint g_blurLocTex = -1;
-    GLint g_blurLocAlpha = -1;
-    int g_blurW = 0;
-    int g_blurH = 0;
-    bool g_blurHasPrev = false;
+    // Post-processing (motion blur + fullbright) lives in libskylibs. This file
+    // only feeds it frame state; all GL work stays on the render thread.
 
     static int64_t nowMs() {
         return std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -122,152 +120,55 @@ namespace {
         ).count();
     }
 
-    static GLuint compileShader(GLenum type, const char* src) {
-        GLuint s = glCreateShader(type);
-        if (!s) return 0;
-        glShaderSource(s, 1, &src, nullptr);
-        glCompileShader(s);
-        GLint ok = 0;
-        glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
-        if (!ok) {
-            glDeleteShader(s);
-            return 0;
+    static bool isInWorldNow() {
+        int64_t now = nowMs();
+        int64_t signal = g_gameplaySignalMs.load(std::memory_order_relaxed);
+        if (signal > 0 && (now - signal) < 2000) {
+            // Java's gameplay signal is authoritative while it is fresh. This keeps
+            // menus and the home screen off even if a camera callback still fires.
+            return skylibs::isInWorld();
         }
-        return s;
-    }
-
-    static bool ensureBlurResources(int w, int h) {
-        if (w <= 0 || h <= 0) return false;
-        if (!g_blurProg) {
-            const char* vsSrc =
-                "attribute vec2 aPos;\n"
-                "varying vec2 vUv;\n"
-                "void main() {\n"
-                "  vUv = aPos * 0.5 + 0.5;\n"
-                "  gl_Position = vec4(aPos, 0.0, 1.0);\n"
-                "}\n";
-            const char* fsSrc =
-                "precision mediump float;\n"
-                "varying vec2 vUv;\n"
-                "uniform sampler2D uTex;\n"
-                "uniform float uAlpha;\n"
-                "void main() {\n"
-                "  vec4 c = texture2D(uTex, vUv);\n"
-                "  gl_FragColor = vec4(c.rgb, uAlpha);\n"
-                "}\n";
-            GLuint vs = compileShader(GL_VERTEX_SHADER, vsSrc);
-            GLuint fs = compileShader(GL_FRAGMENT_SHADER, fsSrc);
-            if (!vs || !fs) {
-                if (vs) glDeleteShader(vs);
-                if (fs) glDeleteShader(fs);
-                return false;
-            }
-            g_blurProg = glCreateProgram();
-            glAttachShader(g_blurProg, vs);
-            glAttachShader(g_blurProg, fs);
-            glLinkProgram(g_blurProg);
-            glDeleteShader(vs);
-            glDeleteShader(fs);
-            GLint linked = 0;
-            glGetProgramiv(g_blurProg, GL_LINK_STATUS, &linked);
-            if (!linked) {
-                glDeleteProgram(g_blurProg);
-                g_blurProg = 0;
-                return false;
-            }
-            g_blurLocPos = glGetAttribLocation(g_blurProg, "aPos");
-            g_blurLocTex = glGetUniformLocation(g_blurProg, "uTex");
-            g_blurLocAlpha = glGetUniformLocation(g_blurProg, "uAlpha");
-        }
-        if (!g_blurVbo) {
-            const GLfloat quad[8] = {
-                -1.0f, -1.0f,
-                 1.0f, -1.0f,
-                -1.0f,  1.0f,
-                 1.0f,  1.0f
-            };
-            glGenBuffers(1, &g_blurVbo);
-            glBindBuffer(GL_ARRAY_BUFFER, g_blurVbo);
-            glBufferData(GL_ARRAY_BUFFER, sizeof(quad), quad, GL_STATIC_DRAW);
-        }
-        if (!g_blurTex || g_blurW != w || g_blurH != h) {
-            if (!g_blurTex) glGenTextures(1, &g_blurTex);
-            glBindTexture(GL_TEXTURE_2D, g_blurTex);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-            g_blurW = w;
-            g_blurH = h;
-            g_blurHasPrev = false;
+        if (skylibs::isInWorld()) return true;
+        if (!g_camHooked.load(std::memory_order_relaxed)) return false;
+        int64_t lastCam = g_lastCamUpdateMs.load(std::memory_order_relaxed);
+        if (lastCam <= 0 || (now - lastCam) >= 500) return false;
+        if (g_armorHooked.load(std::memory_order_relaxed)) {
+            int64_t lastHud = g_lastHudActiveMs.load(std::memory_order_relaxed);
+            return lastHud > 0 && (now - lastHud) < 1000;
         }
         return true;
     }
 
-    static void applyMotionBlurPass() {
-        if (!g_motionBlurEnabled.load(std::memory_order_relaxed)) {
-            g_blurHasPrev = false;
-            return;
-        }
+    static void applyPostFx() {
         if (eglGetCurrentContext() == EGL_NO_CONTEXT) return;
 
-        GLint vp[4] = {0, 0, 0, 0};
-        glGetIntegerv(GL_VIEWPORT, vp);
-        int w = vp[2];
-        int h = vp[3];
-        if (w <= 64 || h <= 64) return;
+        GLint viewport[4] = {0, 0, 0, 0};
+        glGetIntegerv(GL_VIEWPORT, viewport);
+        if (viewport[2] <= 64 || viewport[3] <= 64) return;
 
-        GLint prevProg = 0, prevVbo = 0, prevTex = 0, prevActiveTex = 0, prevFbo = 0;
-        glGetIntegerv(GL_CURRENT_PROGRAM, &prevProg);
-        glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &prevVbo);
-        glGetIntegerv(GL_ACTIVE_TEXTURE, &prevActiveTex);
-        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
-        glActiveTexture(GL_TEXTURE0);
-        glGetIntegerv(GL_TEXTURE_BINDING_2D, &prevTex);
+        // Capture the GL strings on the render thread, where a context is current.
+        skylibs::captureRendererInfo();
 
-        GLboolean wasBlend = glIsEnabled(GL_BLEND);
-        GLboolean wasDepth = glIsEnabled(GL_DEPTH_TEST);
-        GLboolean wasScissor = glIsEnabled(GL_SCISSOR_TEST);
-        GLboolean wasCull = glIsEnabled(GL_CULL_FACE);
-
-        if (prevFbo != 0) {
-            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        float cameraDelta = -1.0f;
+        int64_t now = nowMs();
+        if (g_camHooked.load(std::memory_order_relaxed) &&
+            (now - g_camFrameDeltaAtMs.load(std::memory_order_relaxed)) < 100) {
+            cameraDelta = g_camFrameDelta.exchange(0.0f, std::memory_order_relaxed);
         }
 
-        if (ensureBlurResources(w, h)) {
-            if (g_blurHasPrev && g_blurLocPos >= 0) {
-                glDisable(GL_DEPTH_TEST);
-                glDisable(GL_SCISSOR_TEST);
-                glDisable(GL_CULL_FACE);
-                glEnable(GL_BLEND);
-                glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-                glUseProgram(g_blurProg);
-                glBindTexture(GL_TEXTURE_2D, g_blurTex);
-                glUniform1i(g_blurLocTex, 0);
-                glUniform1f(g_blurLocAlpha, g_motionBlurIntensity.load(std::memory_order_relaxed));
-
-                glBindBuffer(GL_ARRAY_BUFFER, g_blurVbo);
-                glEnableVertexAttribArray(static_cast<GLuint>(g_blurLocPos));
-                glVertexAttribPointer(static_cast<GLuint>(g_blurLocPos), 2, GL_FLOAT, GL_FALSE, 0, nullptr);
-                glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-                glDisableVertexAttribArray(static_cast<GLuint>(g_blurLocPos));
-            }
-            glBindTexture(GL_TEXTURE_2D, g_blurTex);
-            glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, vp[0], vp[1], w, h);
-            g_blurHasPrev = true;
-        }
-
-        if (prevFbo != 0) glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(prevFbo));
-        if (wasBlend) glEnable(GL_BLEND); else glDisable(GL_BLEND);
-        if (wasDepth) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST);
-        if (wasScissor) glEnable(GL_SCISSOR_TEST); else glDisable(GL_SCISSOR_TEST);
-        if (wasCull) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
-        glUseProgram(static_cast<GLuint>(prevProg));
-        glBindBuffer(GL_ARRAY_BUFFER, static_cast<GLuint>(prevVbo));
-        glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(prevTex));
-        glActiveTexture(static_cast<GLenum>(prevActiveTex));
+        skylibs::FrameState state;
+        state.viewportX = viewport[0];
+        state.viewportY = viewport[1];
+        state.viewportWidth = viewport[2];
+        state.viewportHeight = viewport[3];
+        state.inWorld = isInWorldNow();
+        state.motionBlur = skylibs::isModuleEnabled(skylibs::MODULE_MOTION_BLUR);
+        state.motionBlurStrength = skylibs::moduleFloat(skylibs::MODULE_MOTION_BLUR);
+        state.fullbright = skylibs::isModuleEnabled(skylibs::MODULE_FULLBRIGHT);
+        state.fullbrightStrength = skylibs::moduleFloat(skylibs::MODULE_FULLBRIGHT);
+        state.cameraDelta = cameraDelta;
+        state.frameDeltaMs = g_frameTimeMs.load(std::memory_order_relaxed);
+        skylibs::postProcessor().apply(state);
     }
 
     EGLBoolean hookEglSwapBuffers(EGLDisplay dpy, EGLSurface surface) {
@@ -291,24 +192,26 @@ namespace {
             g_fpsWindowStart = now;
         }
 
-        bool uncap = g_uncapVsync.load(std::memory_order_relaxed);
-        if (uncap) {
-            if (dpy != EGL_NO_DISPLAY) {
-                eglSwapInterval(dpy, 0);
-            }
-            if (!g_gpuPerfApplied.exchange(true, std::memory_order_relaxed)) {
-                setpriority(PRIO_PROCESS, 0, -10);
-                glHint(GL_GENERATE_MIPMAP_HINT, GL_FASTEST);
-                LOGI("Uncap FPS GPU/High-Perf mode engaged on render thread");
-            }
-        } else {
-            if (g_gpuPerfApplied.exchange(false, std::memory_order_relaxed)) {
-                setpriority(PRIO_PROCESS, 0, 0);
-                glHint(GL_GENERATE_MIPMAP_HINT, GL_DONT_CARE);
+        // The swap interval is changed only on transitions, and only during gameplay.
+        // Menus and the home screen keep the game's own pacing, which removes the
+        // launcher-side stutter users saw while browsing the main menu.
+        bool uncap = skylibs::isModuleEnabled(skylibs::MODULE_UNCAP_FPS) && isInWorldNow();
+        if (dpy != EGL_NO_DISPLAY) {
+            if (uncap) {
+                if (!g_uncapApplied.load(std::memory_order_relaxed)
+                        || (++g_uncapReapplyCounter & 63u) == 0u) {
+                    // Some Minecraft builds re-assert their own interval; re-apply
+                    // occasionally instead of calling EGL every frame.
+                    eglSwapInterval(dpy, 0);
+                    g_uncapApplied.store(true, std::memory_order_relaxed);
+                }
+            } else if (g_uncapApplied.exchange(false, std::memory_order_relaxed)) {
+                eglSwapInterval(dpy, 1);
+                LOGI("Swap interval restored to 1");
             }
         }
 
-        applyMotionBlurPass();
+        applyPostFx();
 
         if (g_origEglSwapBuffers) {
             return g_origEglSwapBuffers(dpy, surface);
@@ -356,6 +259,29 @@ namespace {
             float cx = pos[0], cy = pos[1], cz = pos[2];
 
             int64_t t = nowMs();
+            g_lastCamUpdateMs.store(t, std::memory_order_relaxed);
+
+            // Per-frame camera movement drives motion blur. Large jumps (teleport,
+            // dimension change) are ignored so the blur does not smear the whole screen.
+            if (g_blurPrevTimeMs > 0) {
+                int64_t frameDt = t - g_blurPrevTimeMs;
+                if (frameDt > 0 && frameDt < 200) {
+                    float frameDx = cx - g_blurPrevX;
+                    float frameDy = cy - g_blurPrevY;
+                    float frameDz = cz - g_blurPrevZ;
+                    float frameDist = std::sqrt(frameDx * frameDx + frameDy * frameDy +
+                                                frameDz * frameDz);
+                    if (frameDist < 8.0f) {
+                        g_camFrameDelta.store(frameDist, std::memory_order_relaxed);
+                        g_camFrameDeltaAtMs.store(t, std::memory_order_relaxed);
+                    }
+                }
+            }
+            g_blurPrevX = cx;
+            g_blurPrevY = cy;
+            g_blurPrevZ = cz;
+            g_blurPrevTimeMs = t;
+
             if (g_prevCamTimeMs > 0) {
                 int64_t dt = t - g_prevCamTimeMs;
                 if (dt >= 50 && dt < 2000) {
@@ -448,15 +374,38 @@ namespace {
         return false;
     }
 
-    bool installHooks() {
+    static uint32_t currentHookMask() {
+        uint32_t mask = 0;
+        if (g_hookInstalled.load(std::memory_order_relaxed)) mask |= skylibs::HOOK_EGL_SWAP;
+        if (g_shakeHooked.load(std::memory_order_relaxed)) mask |= skylibs::HOOK_CAMERA_SHAKE;
+        if (g_armorHooked.load(std::memory_order_relaxed)) mask |= skylibs::HOOK_ARMOR_HUD;
+        if (g_effectsHooked.load(std::memory_order_relaxed)) mask |= skylibs::HOOK_HUD_EFFECTS;
+        if (g_nametagHooked.load(std::memory_order_relaxed)) mask |= skylibs::HOOK_NAMETAG;
+        if (g_camHooked.load(std::memory_order_relaxed)) mask |= skylibs::HOOK_LEVEL_CAMERA;
+        if (g_particleHooked.load(std::memory_order_relaxed)) mask |= skylibs::HOOK_PARTICLE_ENGINE;
+        if (g_fogHooked.load(std::memory_order_relaxed)) mask |= skylibs::HOOK_FOG_MANAGER;
+        return mask;
+    }
+
+    bool installHooks(const char* minecraftVersion, int sdkInt) {
+        skylibs::init(sdkInt, minecraftVersion == nullptr ? std::string() : std::string(minecraftVersion));
+
         void* preloader = dlopen("libpreloader.so", RTLD_NOLOAD);
         if (!preloader) preloader = dlopen("libpreloader.so", RTLD_NOW);
-        if (!preloader) return false;
+        if (!preloader) {
+            skylibs::setLastError("libpreloader.so is not loaded; native hooks are unavailable");
+            skylibs::setHookStatus(0);
+            return false;
+        }
 
         auto hookSym = reinterpret_cast<HookFn>(
             dlsym(preloader, "_ZN2pl6memory4hookEPvS1_PS1_NS0_12HookPriorityE")
         );
-        if (!hookSym) return false;
+        if (!hookSym) {
+            skylibs::setLastError("preloader hook symbol was not found");
+            skylibs::setHookStatus(0);
+            return false;
+        }
 
         if (!g_hookInstalled.load(std::memory_order_acquire)) {
             void* eglLib = dlopen("libEGL.so", RTLD_NOLOAD);
@@ -517,35 +466,72 @@ namespace {
             }
         }
 
-        return g_hookInstalled.load(std::memory_order_acquire);
+        uint32_t mask = currentHookMask();
+        skylibs::setHookStatus(mask);
+        if (mask == 0) {
+            skylibs::setLastError("No native hook could be installed on this Minecraft build");
+        } else {
+            LOGI("SkyNox hook mask: 0x%x", mask);
+        }
+        return mask != 0;
     }
 }
 
 extern "C" {
 
 JNIEXPORT jboolean JNICALL
+Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeInitWithVersion(
+        JNIEnv* env, jclass, jstring version, jint sdkInt) {
+    const char* chars = version == nullptr ? nullptr : env->GetStringUTFChars(version, nullptr);
+    bool ready = installHooks(chars, static_cast<int>(sdkInt));
+    if (chars != nullptr) env->ReleaseStringUTFChars(version, chars);
+    return ready ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL
 Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeInit(JNIEnv*, jclass) {
     // Report the real result: previously this returned true without installing any hook,
     // which made every SkyNox native feature look available while doing nothing.
-    return installHooks() ? JNI_TRUE : JNI_FALSE;
+    return installHooks("", 0) ? JNI_TRUE : JNI_FALSE;
 }
 
-JNIEXPORT void JNICALL
-Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetUncapVsync(JNIEnv*, jclass, jboolean enabled) {
-    g_uncapVsync.store(enabled == JNI_TRUE, std::memory_order_relaxed);
+JNIEXPORT jboolean JNICALL
+Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetUncapVsync(
+        JNIEnv*, jclass, jboolean enabled) {
+    bool on = enabled == JNI_TRUE;
+    bool ok = skylibs::setModuleEnabled(skylibs::MODULE_UNCAP_FPS, on);
+    return ok ? JNI_TRUE : JNI_FALSE;
 }
 
-JNIEXPORT void JNICALL
-Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetMotionBlur(JNIEnv*, jclass, jboolean enabled, jfloat intensity) {
-    g_motionBlurEnabled.store(enabled == JNI_TRUE, std::memory_order_relaxed);
-    if (intensity >= 0.05f && intensity <= 0.85f) {
-        g_motionBlurIntensity.store(intensity, std::memory_order_relaxed);
-    }
+JNIEXPORT jboolean JNICALL
+Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetMotionBlur(
+        JNIEnv*, jclass, jboolean enabled, jfloat intensity) {
+    float strength = intensity;
+    if (strength < 0.05f) strength = 0.05f;
+    if (strength > 0.85f) strength = 0.85f;
+    skylibs::setModuleFloat(skylibs::MODULE_MOTION_BLUR, strength);
+    return skylibs::setModuleEnabled(skylibs::MODULE_MOTION_BLUR, enabled == JNI_TRUE)
+            ? JNI_TRUE : JNI_FALSE;
 }
 
-JNIEXPORT void JNICALL
-Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetNoHurtCam(JNIEnv*, jclass, jboolean enabled) {
-    g_noHurtCam.store(enabled == JNI_TRUE, std::memory_order_relaxed);
+JNIEXPORT jboolean JNICALL
+Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetFullbright(
+        JNIEnv*, jclass, jboolean enabled, jfloat strength) {
+    float value = strength;
+    if (value < 0.0f) value = 0.0f;
+    if (value > 1.0f) value = 1.0f;
+    skylibs::setModuleFloat(skylibs::MODULE_FULLBRIGHT, value);
+    return skylibs::setModuleEnabled(skylibs::MODULE_FULLBRIGHT, enabled == JNI_TRUE)
+            ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetNoHurtCam(
+        JNIEnv*, jclass, jboolean enabled) {
+    bool on = enabled == JNI_TRUE;
+    bool ok = skylibs::setModuleEnabled(skylibs::MODULE_NO_HURT_CAM, on);
+    g_noHurtCam.store(on && ok, std::memory_order_relaxed);
+    return ok ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL
@@ -553,9 +539,13 @@ Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetThird
     g_thirdPersonNametag.store(enabled == JNI_TRUE, std::memory_order_relaxed);
 }
 
-JNIEXPORT void JNICALL
-Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetParticleOptimizer(JNIEnv*, jclass, jboolean enabled) {
-    g_particleOptimizer.store(enabled == JNI_TRUE, std::memory_order_relaxed);
+JNIEXPORT jboolean JNICALL
+Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetParticleOptimizer(
+        JNIEnv*, jclass, jboolean enabled) {
+    bool on = enabled == JNI_TRUE;
+    bool ok = skylibs::setModuleEnabled(skylibs::MODULE_PARTICLE_OPTIMIZER, on);
+    g_particleOptimizer.store(on && ok, std::memory_order_relaxed);
+    return ok ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL
@@ -576,9 +566,22 @@ Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetFreec
     g_freecamDz.store(dz, std::memory_order_relaxed);
 }
 
+JNIEXPORT void JNICALL
+Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeSetGameplayActive(
+        JNIEnv*, jclass, jboolean active) {
+    skylibs::setInWorld(active == JNI_TRUE);
+    g_gameplaySignalMs.store(nowMs(), std::memory_order_relaxed);
+}
+
+JNIEXPORT jboolean JNICALL
+Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeIsGameplayActive(
+        JNIEnv*, jclass) {
+    return skylibs::isInWorld() ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT jboolean JNICALL
 Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeIsInGameHudActive(JNIEnv*, jclass) {
-    if (!g_armorHooked.load(std::memory_order_relaxed)) return JNI_TRUE;
+    if (!g_armorHooked.load(std::memory_order_relaxed)) return JNI_FALSE;
     return (nowMs() - g_lastHudActiveMs.load(std::memory_order_relaxed)) < 600 ? JNI_TRUE : JNI_FALSE;
 }
 
@@ -611,16 +614,7 @@ Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeGetNativ
 
 JNIEXPORT jint JNICALL
 Java_org_levimc_launcher_core_mods_inbuilt_nativemod_SkyNoxNative_nativeGetHookStatusMask(JNIEnv*, jclass) {
-    int mask = 0;
-    if (g_hookInstalled.load(std::memory_order_relaxed)) mask |= 1 << 0;
-    if (g_shakeHooked.load(std::memory_order_relaxed))   mask |= 1 << 1;
-    if (g_armorHooked.load(std::memory_order_relaxed))   mask |= 1 << 2;
-    if (g_effectsHooked.load(std::memory_order_relaxed)) mask |= 1 << 3;
-    if (g_nametagHooked.load(std::memory_order_relaxed)) mask |= 1 << 4;
-    if (g_camHooked.load(std::memory_order_relaxed))     mask |= 1 << 5;
-    if (g_particleHooked.load(std::memory_order_relaxed))mask |= 1 << 6;
-    if (g_fogHooked.load(std::memory_order_relaxed))     mask |= 1 << 7;
-    return mask;
+    return static_cast<jint>(currentHookMask());
 }
 
 JNIEXPORT void JNICALL

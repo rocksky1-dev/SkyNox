@@ -2,6 +2,7 @@ package org.levimc.launcher.core.mods.inbuilt;
 
 import android.app.Activity;
 import android.content.Context;
+import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -46,6 +47,15 @@ public final class InbuiltModuleProvider {
     private static final String CFG_HOTBAR_SLOT_ENABLED = "enabled";
     private static final String CFG_HOTBAR_SLOT_SIZE = "size";
     private static final String CFG_HOTBAR_SLOT_OPACITY = "opacity";
+
+    private static final String CFG_ARMOR_NUMBER_MODE = "armor_number_mode";
+    private static final String CFG_ARMOR_ANCHOR = "armor_anchor";
+    private static final String CFG_ARMOR_OFFSET_X = "armor_offset_x";
+    private static final String CFG_ARMOR_OFFSET_Y = "armor_offset_y";
+    private static final String CFG_ARMOR_SIZE = "armor_size";
+    private static final String CFG_CROSSHAIR_PRESET = "crosshair_preset";
+    private static final String CFG_CROSSHAIR_COLOR = "crosshair_color";
+    private static final String CFG_CROSSHAIR_OUTLINES = "crosshair_outlines";
 
     private InbuiltModuleProvider() {
     }
@@ -110,6 +120,18 @@ public final class InbuiltModuleProvider {
         mods.add(create(activity, manager, overlayManager, ModIds.PARTICLE_OPTIMIZER,
                 R.string.skynox_mod_particle_optimizer, R.string.skynox_mod_particle_optimizer_desc,
                 groupName, ModuleCategory.OPTIMIZATION));
+        mods.add(create(activity, manager, overlayManager, ModIds.FULLBRIGHT,
+                R.string.skynox_mod_fullbright, R.string.skynox_mod_fullbright_desc,
+                groupName, ModuleCategory.VISUALS));
+        mods.add(create(activity, manager, overlayManager, ModIds.ARMOR_HUD,
+                R.string.skynox_mod_armor_hud, R.string.skynox_mod_armor_hud_desc,
+                groupName, ModuleCategory.HUD));
+        mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_CROSSHAIR,
+                R.string.skynox_mod_custom_crosshair, R.string.skynox_mod_custom_crosshair_desc,
+                groupName, ModuleCategory.PVP));
+        mods.add(create(activity, manager, overlayManager, ModIds.SHADER_PACKS,
+                R.string.skynox_mod_shader_packs, R.string.skynox_mod_shader_packs_desc,
+                groupName, ModuleCategory.VISUALS));
         mods.add(create(activity, manager, overlayManager, ModIds.COORDINATES_HUD,
                 R.string.skynox_mod_coordinates_hud, R.string.skynox_mod_coordinates_hud_desc,
                 groupName, ModuleCategory.HUD));
@@ -147,7 +169,13 @@ public final class InbuiltModuleProvider {
                     ? overlayManager.isModActive(id)
                     : manager.resolveInbuiltModEnabled(id, false);
         }
-        boolean customConfig = ModIds.MORE_BUTTONS.equals(id);
+        boolean customConfig = ModIds.MORE_BUTTONS.equals(id) || ModIds.SHADER_PACKS.equals(id);
+        UnifiedMod.ConfigOpenHandler openHandler = null;
+        if (ModIds.MORE_BUTTONS.equals(id)) {
+            openHandler = mod -> MoreButtonsEditor.show(activity);
+        } else if (ModIds.SHADER_PACKS.equals(id)) {
+            openHandler = mod -> org.levimc.launcher.core.shaders.ShaderManagerDialog.show(activity);
+        }
         UnifiedMod result = new UnifiedMod(
                 id,
                 activity.getString(nameRes),
@@ -161,7 +189,7 @@ public final class InbuiltModuleProvider {
                 groupName,
                 (mod, enabled) -> setEnabled(activity, manager, mod, enabled),
                 (mod, config, value) -> setConfig(activity, manager, mod, config, value),
-                ModIds.MORE_BUTTONS.equals(id) ? mod -> MoreButtonsEditor.show(activity) : null
+                openHandler
         );
         if (!result.getConfigEntries().isEmpty()) {
             result.setLocalConfigSchema(createLocalConfigSchema(activity, result));
@@ -267,15 +295,70 @@ public final class InbuiltModuleProvider {
                                                               InbuiltModManager manager,
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
-        if (ModIds.MORE_BUTTONS.equals(modId)) return configs;
+        if (ModIds.MORE_BUTTONS.equals(modId) || ModIds.SHADER_PACKS.equals(modId)) return configs;
         if (SkyNoxModules.isSkyNoxModule(modId)) {
             if (ModIds.MOTION_BLUR.equals(modId)) {
                 configs.add(config(SkyNoxModules.CONFIG_INTENSITY,
                         context.getString(R.string.skynox_mod_motion_blur_intensity),
                         UnifiedMod.ConfigType.SLIDER_INT,
-                        "45", "5", "85",
-                        String.valueOf(manager.getModInt(modId, SkyNoxModules.CONFIG_INTENSITY, 45))));
+                        "35", "5", "85",
+                        String.valueOf(manager.getModInt(modId, SkyNoxModules.CONFIG_INTENSITY, 35))));
+            } else if (ModIds.FULLBRIGHT.equals(modId)) {
+                configs.add(config(SkyNoxModules.CONFIG_STRENGTH,
+                        context.getString(R.string.skynox_mod_fullbright_strength),
+                        UnifiedMod.ConfigType.SLIDER_INT,
+                        "60", "0", "100",
+                        String.valueOf(manager.getModInt(modId, SkyNoxModules.CONFIG_STRENGTH, 60))));
+            } else if (ModIds.UNCAP_FPS.equals(modId)) {
+                int maxFps = Math.max(60,
+                        org.levimc.launcher.core.minecraft.FpsLimitController
+                                .getMaxRefreshRate(context));
+                configs.add(config(SkyNoxModules.CONFIG_TARGET_FPS,
+                        context.getString(R.string.skynox_mod_uncap_fps_target),
+                        UnifiedMod.ConfigType.SLIDER_INT,
+                        String.valueOf(Math.min(120, maxFps)), "60", String.valueOf(maxFps),
+                        String.valueOf(Math.min(
+                                manager.getModInt(modId, SkyNoxModules.CONFIG_TARGET_FPS, 120),
+                                maxFps))));
             }
+            return configs;
+        }
+        if (ModIds.ARMOR_HUD.equals(modId)) {
+            configs.add(config(CFG_ARMOR_NUMBER_MODE,
+                    context.getString(R.string.skynox_armor_number_mode),
+                    UnifiedMod.ConfigType.TOGGLE, "false", "", "",
+                    String.valueOf(manager.getModBool(modId, CFG_ARMOR_NUMBER_MODE, false))));
+            configs.add(config(CFG_ARMOR_ANCHOR,
+                    context.getString(R.string.skynox_armor_anchor),
+                    UnifiedMod.ConfigType.SLIDER_INT, "7", "0", "8",
+                    String.valueOf(manager.getModInt(modId, CFG_ARMOR_ANCHOR, 7))));
+            configs.add(config(CFG_ARMOR_OFFSET_X,
+                    context.getString(R.string.skynox_armor_offset_x),
+                    UnifiedMod.ConfigType.SLIDER_INT, "-128", "-400", "400",
+                    String.valueOf(manager.getModInt(modId, CFG_ARMOR_OFFSET_X, -128))));
+            configs.add(config(CFG_ARMOR_OFFSET_Y,
+                    context.getString(R.string.skynox_armor_offset_y),
+                    UnifiedMod.ConfigType.SLIDER_INT, "-28", "-400", "400",
+                    String.valueOf(manager.getModInt(modId, CFG_ARMOR_OFFSET_Y, -28))));
+            configs.add(config(CFG_ARMOR_SIZE,
+                    context.getString(R.string.skynox_armor_size),
+                    UnifiedMod.ConfigType.SLIDER_INT, "18", "12", "28",
+                    String.valueOf(manager.getModInt(modId, CFG_ARMOR_SIZE, 18))));
+            return configs;
+        }
+        if (ModIds.CUSTOM_CROSSHAIR.equals(modId)) {
+            configs.add(config(CFG_CROSSHAIR_PRESET,
+                    context.getString(R.string.skynox_crosshair_preset),
+                    UnifiedMod.ConfigType.SLIDER_INT, "1", "1", "33",
+                    String.valueOf(manager.getModInt(modId, CFG_CROSSHAIR_PRESET, 1))));
+            configs.add(config(CFG_CROSSHAIR_COLOR,
+                    context.getString(R.string.skynox_crosshair_color),
+                    UnifiedMod.ConfigType.SLIDER_INT, "1", "1", "9",
+                    String.valueOf(manager.getModInt(modId, CFG_CROSSHAIR_COLOR, 1))));
+            configs.add(config(CFG_CROSSHAIR_OUTLINES,
+                    context.getString(R.string.skynox_crosshair_outlines),
+                    UnifiedMod.ConfigType.TOGGLE, "false", "", "",
+                    String.valueOf(manager.getModBool(modId, CFG_CROSSHAIR_OUTLINES, false))));
             return configs;
         }
         if (ModIds.POJAV_CONTROLS.equals(modId)) {
@@ -468,20 +551,95 @@ public final class InbuiltModuleProvider {
 
     private static void setEnabled(android.content.Context context, InbuiltModManager manager,
                                    UnifiedMod mod, boolean enabled) {
+        if (ModIds.SHADER_PACKS.equals(mod.getId())) {
+            manager.setInbuiltModEnabled(mod.getId(), false);
+            org.levimc.launcher.core.shaders.ShaderManagerDialog.show(context);
+            return;
+        }
         if (SkyNoxModules.isSkyNoxModule(mod.getId())) {
-            SkyNoxModules.setEnabled(context, mod.getId(), enabled);
+            boolean applied = SkyNoxModules.setEnabled(context, mod.getId(), enabled);
+            if (enabled && !applied) {
+                manager.setInbuiltModEnabled(mod.getId(), false);
+                Toast.makeText(context, R.string.skynox_module_apply_failed,
+                        Toast.LENGTH_SHORT).show();
+                if (mod.isEnabled()) {
+                    mod.applyEnabled(false);
+                }
+                return;
+            }
+            manager.setInbuiltModEnabled(mod.getId(), enabled);
+            return;
         }
         manager.setInbuiltModEnabled(mod.getId(), enabled);
+        if (isPackModule(mod.getId())) {
+            // The bundled resource pack owns these visuals. Minecraft reloads UI definitions
+            // when a world is entered, so tell the user instead of pretending it is live.
+            Toast.makeText(context, R.string.skynox_pack_reload_hint,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
         InbuiltOverlayManager overlayManager = InbuiltOverlayManager.getInstance();
         if (overlayManager != null) {
             overlayManager.handleModToggle(mod.getId(), enabled);
         }
     }
 
+    private static boolean isPackModule(String modId) {
+        return ModIds.ARMOR_HUD.equals(modId) || ModIds.CUSTOM_CROSSHAIR.equals(modId);
+    }
+
     private static void setConfig(android.content.Context context, InbuiltModManager manager,
                                   UnifiedMod mod, UnifiedMod.ConfigEntry config, String value) {
         if (SkyNoxModules.isSkyNoxModule(mod.getId())) {
             SkyNoxModules.applyConfig(context, mod.getId(), config.key, value);
+            return;
+        }
+        if (ModIds.ARMOR_HUD.equals(mod.getId())) {
+            switch (config.key) {
+                case CFG_ARMOR_NUMBER_MODE:
+                    manager.setModBool(mod.getId(), CFG_ARMOR_NUMBER_MODE, parseBoolean(value));
+                    break;
+                case CFG_ARMOR_ANCHOR:
+                    manager.setModInt(mod.getId(), CFG_ARMOR_ANCHOR,
+                            clamp(parseInt(value, 7), 0, 8));
+                    break;
+                case CFG_ARMOR_OFFSET_X:
+                    manager.setModInt(mod.getId(), CFG_ARMOR_OFFSET_X,
+                            clamp(parseInt(value, -128), -400, 400));
+                    break;
+                case CFG_ARMOR_OFFSET_Y:
+                    manager.setModInt(mod.getId(), CFG_ARMOR_OFFSET_Y,
+                            clamp(parseInt(value, -28), -400, 400));
+                    break;
+                case CFG_ARMOR_SIZE:
+                    manager.setModInt(mod.getId(), CFG_ARMOR_SIZE,
+                            clamp(parseInt(value, 18), 12, 28));
+                    break;
+                default:
+                    break;
+            }
+            Toast.makeText(context, R.string.skynox_pack_reload_hint,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (ModIds.CUSTOM_CROSSHAIR.equals(mod.getId())) {
+            switch (config.key) {
+                case CFG_CROSSHAIR_PRESET:
+                    manager.setModInt(mod.getId(), CFG_CROSSHAIR_PRESET,
+                            clamp(parseInt(value, 1), 1, 33));
+                    break;
+                case CFG_CROSSHAIR_COLOR:
+                    manager.setModInt(mod.getId(), CFG_CROSSHAIR_COLOR,
+                            clamp(parseInt(value, 1), 1, 9));
+                    break;
+                case CFG_CROSSHAIR_OUTLINES:
+                    manager.setModBool(mod.getId(), CFG_CROSSHAIR_OUTLINES, parseBoolean(value));
+                    break;
+                default:
+                    break;
+            }
+            Toast.makeText(context, R.string.skynox_pack_reload_hint,
+                    Toast.LENGTH_SHORT).show();
             return;
         }
         if (ModIds.CPS_DISPLAY.equals(mod.getId())
@@ -586,6 +744,10 @@ public final class InbuiltModuleProvider {
         } catch (Exception ignored) {
             return fallback;
         }
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     private static boolean parseBoolean(String value) {

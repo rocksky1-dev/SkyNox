@@ -22,6 +22,7 @@ import com.mojang.minecraftpe.MainActivity
 import org.levimc.launcher.core.crash.CrashReporter
 import org.levimc.launcher.core.mods.ModManager
 import org.levimc.launcher.core.mods.inbuilt.nativemod.PojavControlsMod
+import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative
 import org.levimc.launcher.core.mods.inbuilt.overlay.InbuiltOverlayManager
 import org.levimc.launcher.core.mods.inbuilt.overlay.KeystrokesState
 import org.levimc.launcher.preloader.PreloaderInput
@@ -119,6 +120,7 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             configureMinecraftFirebase()
             trace.mark("Prepared runtime consumed")
         } catch (throwable: Throwable) {
+            LaunchMetrics.fail(applicationContext, throwable)
             trace.error("MinecraftActivity prepare failed", formatLaunchFailure(throwable))
             returnToLauncherAfterLaunchFailure()
             return
@@ -131,6 +133,7 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             gameRuntimeStarted = true
             super.onCreate(savedInstanceState)
         } catch (throwable: Throwable) {
+            LaunchMetrics.fail(applicationContext, throwable)
             trace.error("Mojang MainActivity super.onCreate failed", formatLaunchFailure(throwable))
             returnToLauncherAfterLaunchFailure()
             return
@@ -201,6 +204,10 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (org.levimc.launcher.core.shaders.ShaderManagerDialog.handleActivityResult(
+                this, requestCode, resultCode, data)) {
+            return
+        }
         if (requestCode == PRELOADER_DOCUMENT_REQUEST) {
             handlePreloaderDocumentResult(resultCode, data)
             return
@@ -559,6 +566,11 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
 
     override fun tick() {
         super.tick()
+        val gameplayActive = PreloaderInput.isHudScreenOpen() &&
+            !PreloaderInput.isPauseMenuOpen() &&
+            !PreloaderInput.isShowingMenu() &&
+            overlayManager?.isModMenuShowing() != true
+        SkyNoxNative.setGameplayActive(gameplayActive)
         overlayManager?.tick()
     }
 

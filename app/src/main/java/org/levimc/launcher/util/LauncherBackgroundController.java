@@ -115,9 +115,20 @@ public final class LauncherBackgroundController {
     }
 
     public static void awaitShutdown() throws InterruptedException {
+        awaitShutdown(250L);
+    }
+
+    /**
+     * Waits a bounded time for suspended media work. Launching Minecraft must not be
+     * blocked indefinitely by a background image/gif task that is already being stopped.
+     */
+    public static void awaitShutdown(long timeoutMs) throws InterruptedException {
         if (instance == null) return;
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(Math.max(1L, timeoutMs));
         for (ExecutorService worker : instance.retiringExecutors) {
-            worker.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0L) break;
+            worker.awaitTermination(remaining, TimeUnit.NANOSECONDS);
             instance.retiringExecutors.remove(worker);
         }
     }

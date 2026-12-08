@@ -13,6 +13,9 @@ import org.levimc.launcher.core.packages.PackageService
 import org.levimc.launcher.core.mods.Mod
 import org.levimc.launcher.core.mods.ModManager
 import org.levimc.launcher.core.mods.ModNativeLoader
+import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager
+import org.levimc.launcher.core.mods.inbuilt.model.ModIds
+import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyLibs
 import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxModules
 import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative
 import org.levimc.launcher.core.versions.GameVersion
@@ -23,6 +26,10 @@ import org.levimc.launcher.util.LauncherStorage
 import org.levimc.launcher.util.LauncherBackgroundController
 import org.levimc.launcher.util.NativeBridgeHelper
 import java.io.File
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 object MinecraftRuntimePreparer {
     data class PreparedRuntime(
@@ -35,6 +42,9 @@ object MinecraftRuntimePreparer {
         val skippedIncompatibleMods: List<String>,
         val loadedModIds: Set<String>
     )
+
+    private const val PACK_COPY_TIMEOUT_SECONDS = 30L
+    private const val GAME_MANAGER_TIMEOUT_SECONDS = 120L
 
     interface ProgressListener {
         fun onProgress(progress: Int, status: String, detail: String? = null)
@@ -56,12 +66,35 @@ object MinecraftRuntimePreparer {
         listener: ProgressListener = noopListener
     ): PreparedRuntime {
         val trace = LaunchTrace.ensure(launchIntent)
+        LaunchMetrics.begin(context.applicationContext, trace)
         trace.milestone("Runtime preparation started")
         listener.onProgress(4, "Checking selected version")
         val version = resolveGameVersion(launchIntent)
             ?: throw IllegalArgumentException("No Minecraft version specified")
         listener.onLog("Using ${version.directoryName} (${version.versionCode})")
         trace.mark("Minecraft version resolved", "${version.directoryName} ${version.versionCode}")
+        LaunchMetrics.stage("version")
+
+        // The branding/HUD pack copy is independent of account and package work. Start it
+        // now, but do not touch global_resource_packs.json here: the bundled-pack installer
+        // owns that file until it has finished. This overlaps slow asset I/O with auth.
+        val profileId = MinecraftLauncher.getStorageProfileId(version)
+        val packInternalDir = LauncherStorage.getStorageGameDataDir(
+            context.applicationContext, profileId, version.versionIsolation, false)
+        val packExternalDir = LauncherStorage.getStorageGameDataDir(
+            context.applicationContext, profileId, version.versionIsolation, true)
+        val skyNoxPackCopy = CompletableFuture.supplyAsync {
+            SkyNoxPackInstaller.syncContent(
+                context.applicationContext, packInternalDir, packExternalDir)
+        }
+        trace.mark("SkyNox pack copy scheduled")
+
+        // Game file preparation is independent of Microsoft authentication. Run both
+        // concurrently so a slow token refresh does not delay native library extraction.
+        listener.onLog("Preparing game files")
+        val gameManagerFuture = CompletableFuture.supplyAsync {
+            GamePackageManager.getInstance(context.applicationContext, version, trace, null)
+        }
 
         if (FeatureSettings.getInstance().isLauncherManagedMcLoginEnabled || MsftAccountStore.getActive(context.applicationContext) != null) {
             listener.onProgress(8, context.getString(R.string.ms_login_auth_xbox_device))
@@ -94,24 +127,49 @@ object MinecraftRuntimePreparer {
                 )
             }
         }
+        LaunchMetrics.stage("account")
 
-        listener.onProgress(12, "Preparing game files")
-        val gameManager = GamePackageManager.getInstance(context.applicationContext, version, trace, null)
+        val gameManager = try {
+            gameManagerFuture.get(GAME_MANAGER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        } catch (error: TimeoutException) {
+            gameManagerFuture.cancel(true)
+            trace.error("Game file preparation timed out", "${GAME_MANAGER_TIMEOUT_SECONDS}s")
+            throw RuntimeException("Timed out preparing Minecraft game files", error)
+        } catch (error: ExecutionException) {
+            val cause = error.cause ?: error
+            trace.error("Game file preparation failed", cause.message ?: cause.javaClass.simpleName)
+            throw RuntimeException(cause.message ?: "Failed to prepare Minecraft game files", cause)
+        } catch (error: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw RuntimeException("Game file preparation interrupted", error)
+        }
         trace.milestone("Game files ready")
         LauncherBackgroundController.awaitShutdown()
+        LaunchMetrics.stage("game_files")
 
         listener.onProgress(26, "Preparing launch")
         prepareMinecraftIntent(context, launchIntent, gameManager, version)
         trace.mark("Launch intent prepared")
+        LaunchMetrics.stage("launch_intent")
 
         listener.onProgress(32, "Checking packages")
         checkPackageWorkspace(context, version, listener, trace)
+
+        // Apply the saved FPS target to Minecraft's own options before the game process
+        // initializes. The native swap-interval change can then take effect at runtime.
+        try {
+            FpsLimitController.applyForLaunch(context.applicationContext, version, trace)
+        } catch (error: Exception) {
+            trace.warning("FPS options update skipped", error.message ?: error.javaClass.simpleName)
+        }
+        LaunchMetrics.stage("packages")
 
         listener.onProgress(34, "Checking mods")
         val modManager = ModManager.getInstance()
         modManager.setCurrentVersion(version)
         orderPackageMods(context, version, modManager, listener, trace)
         trace.mark("ModManager state prepared")
+        LaunchMetrics.stage("mods")
 
         if (gameManager.shouldLoadMallocRedirect()) {
             listener.onProgress(38, "Loading native libraries", "libminecraftpe.so")
@@ -127,6 +185,7 @@ object MinecraftRuntimePreparer {
             }
             trace.mark("Minecraft dependency graph loaded", "MallocRedirect enabled")
         }
+        LaunchMetrics.stage("malloc_redirect")
 
         listener.onProgress(40, "Preparing game loader")
         listener.onLog("Loading game loader")
@@ -139,20 +198,23 @@ object MinecraftRuntimePreparer {
         val signatureRulesFile = PreloaderSignatureRulesManager.getRulesFile(context.applicationContext)
         PreloaderInput.configureSignatureRules(signatureRulesFile, version.versionCode)
         trace.mark("Preloader signature rules configured", signatureRulesFile?.absolutePath ?: "<none>")
+        LaunchMetrics.stage("preloader")
 
         listener.onLog("Loading native libraries")
         loadMinecraftLibraries(gameManager, version, listener, trace)
         PreloaderInput.prepareRuntime()
+        LaunchMetrics.stage("native_libs")
 
         // Install the SkyNox native hooks and re-apply the module states the user saved.
         // Failure here is reported, never hidden: the Mod Menu marks the affected modules
         // Unsupported from the real hook mask.
         try {
-            val hooksReady = SkyNoxNative.initHooks()
+            val hooksReady = SkyNoxNative.initHooks(version.versionCode)
             val hookMask = SkyNoxNative.getHookStatusMask()
             trace.mark(
                 "SkyNox native hooks",
-                if (hooksReady) "ready (mask=$hookMask)" else "unavailable (mask=$hookMask)"
+                if (hooksReady) "ready (mask=$hookMask)" else
+                    "unavailable (mask=$hookMask): ${SkyLibs.getLastError()}"
             )
             if (hooksReady) {
                 SkyNoxModules.applySavedSettings(context.applicationContext)
@@ -160,49 +222,77 @@ object MinecraftRuntimePreparer {
         } catch (error: Throwable) {
             trace.warning("SkyNox native hooks unavailable", error.message ?: error.javaClass.simpleName)
         }
+        LaunchMetrics.stage("hooks")
 
         trace.milestone("Native runtime ready")
 
         listener.onProgress(78, "Loading enabled mods")
         listener.onLog("Loading native mods")
 
+        val inbuiltManager = InbuiltModManager.getInstance(context.applicationContext)
         try {
             org.levimc.launcher.core.mods.inbuilt.nativemod.InbuiltModsNative.loadLibrary()
-            org.levimc.launcher.core.mods.inbuilt.nativemod.GyroMod.nativePreResolve()
+            if (inbuiltManager.resolveInbuiltModEnabled(ModIds.GYRO, false)) {
+                org.levimc.launcher.core.mods.inbuilt.nativemod.GyroMod.nativePreResolve()
+            }
         } catch (_: Throwable) {}
 
         try {
-            org.levimc.launcher.core.mods.inbuilt.nativemod.HotbarSlotMod.initialize()
-            org.levimc.launcher.core.mods.inbuilt.overlay.HotbarSlotOverlay.preloadArtwork(context)
+            if (inbuiltManager.resolveInbuiltModEnabled(ModIds.HOTBAR_SLOT, false)) {
+                org.levimc.launcher.core.mods.inbuilt.nativemod.HotbarSlotMod.initialize()
+                org.levimc.launcher.core.mods.inbuilt.overlay.HotbarSlotOverlay.preloadArtwork(context)
+            } else {
+                trace.mark("Hotbar Slot preparation skipped", "module disabled")
+            }
         } catch (error: Throwable) {
             trace.warning("Hotbar Slot preparation unavailable", error.message ?: error.javaClass.simpleName)
         }
 
         //nativeSetupRuntime(modManager.currentVersion?.modsDir?.absolutePath.toString())
         val nativeModResult = loadNativeMods(context, launchIntent, modManager, listener, trace)
+        LaunchMetrics.stage("native_mods")
 
         try {
-            val profileId = MinecraftLauncher.getStorageProfileId(version)
-            val internalGameData = LauncherStorage.getStorageGameDataDir(context, profileId, version.versionIsolation, false)
-            val externalGameData = LauncherStorage.getStorageGameDataDir(context, profileId, version.versionIsolation, true)
+            var skyNoxPackReady = false
+            try {
+                val copied = skyNoxPackCopy.get(PACK_COPY_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                skyNoxPackReady = true
+                trace.mark("SkyNox pack copy finished", copied.toString())
+            } catch (error: TimeoutException) {
+                skyNoxPackCopy.cancel(true)
+                trace.warning("SkyNox pack copy timed out", "${PACK_COPY_TIMEOUT_SECONDS}s")
+            } catch (error: ExecutionException) {
+                trace.warning("SkyNox pack copy failed",
+                    error.cause?.message ?: error.javaClass.simpleName)
+            } catch (error: InterruptedException) {
+                Thread.currentThread().interrupt()
+                trace.warning("SkyNox pack copy interrupted", error.message ?: "interrupted")
+            }
+
             val bundledPackCount = BundledResourcePackInstaller.sync(
                 modManager.mods,
                 nativeModResult.loadedModIds,
-                internalGameData,
-                externalGameData
+                packInternalDir,
+                packExternalDir
             )
             if (bundledPackCount > 0) {
                 listener.onLog("Prepared $bundledPackCount bundled native-mod pack(s)")
             }
-            SkyNoxPackInstaller.sync(context, internalGameData, externalGameData)
+            // Register only after BundledResourcePackInstaller has finished writing the
+            // shared global_resource_packs.json, so the two writers never race.
+            if (skyNoxPackReady) {
+                SkyNoxPackInstaller.registerGlobal(packInternalDir, packExternalDir)
+            }
             trace.mark("Bundled native-mod packs synchronized", bundledPackCount.toString())
         } catch (error: Exception) {
             trace.error("Bundled native-mod pack synchronization failed", error.message ?: error.javaClass.simpleName)
             throw RuntimeException("Failed to prepare bundled native-mod packs", error)
         }
+        LaunchMetrics.stage("packs")
 
         listener.onProgress(100, "Runtime ready", "Entering Minecraft")
         trace.milestone("Runtime preparation finished")
+        LaunchMetrics.finish(context.applicationContext)
         return PreparedRuntime(version, gameManager, nativeModResult.skippedIncompatibleMods)
     }
 

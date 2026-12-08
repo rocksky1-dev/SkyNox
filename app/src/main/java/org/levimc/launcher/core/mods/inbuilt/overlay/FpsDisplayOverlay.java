@@ -18,6 +18,7 @@ import org.levimc.launcher.R;
 import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
 import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
 import org.levimc.launcher.core.mods.inbuilt.nativemod.FpsMod;
+import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative;
 
 public class FpsDisplayOverlay {
     private static final int UPDATE_INTERVAL = 250;
@@ -158,7 +159,13 @@ public class FpsDisplayOverlay {
 
     private void updateDisplay() {
         if (statsText == null) return;
-        int value = initialized && FpsMod.nativeIsInitialized() ? FpsMod.nativeGetFps() : -1;
+        // Prefer the measured EGL swap rate owned by SkyLibs. It is the real presented
+        // frame rate, so a game-side 60 FPS cap cannot be mistaken for a successful unlock.
+        int value = SkyNoxNative.getNativeFps();
+        if (value <= 0 && initialized && FpsMod.nativeIsInitialized()) {
+            value = FpsMod.nativeGetFps();
+        }
+        if (value <= 0) value = -1;
         if (lastDisplayValue == value) return;
         lastDisplayValue = value;
         statsText.setText(value >= 0 ? activity.getString(R.string.mod_overlay_fps_value, value)

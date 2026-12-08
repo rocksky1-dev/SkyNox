@@ -24,6 +24,10 @@ public class ModIconHelper {
             case ModIds.MOTION_BLUR -> R.drawable.ic_motion_blur;
             case ModIds.NO_HURT_CAM -> R.drawable.ic_no_hurt_cam;
             case ModIds.PARTICLE_OPTIMIZER -> R.drawable.ic_low_graphics;
+            case ModIds.FULLBRIGHT -> R.drawable.ic_fullbright;
+            case ModIds.ARMOR_HUD -> R.drawable.ic_armor_hud;
+            case ModIds.CUSTOM_CROSSHAIR -> R.drawable.ic_crosshair;
+            case ModIds.SHADER_PACKS -> R.drawable.ic_sun;
             case ModIds.COORDINATES_HUD -> R.drawable.ic_world_location;
             case ModIds.SPEED_HUD -> R.drawable.ic_sprint_normal;
             case ModIds.FRAME_TIME_HUD -> R.drawable.ic_monitor;

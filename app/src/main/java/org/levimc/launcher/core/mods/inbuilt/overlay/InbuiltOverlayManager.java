@@ -12,6 +12,7 @@ import org.levimc.launcher.core.mods.inbuilt.model.MoreButtonConfig;
 import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
 import org.levimc.launcher.core.mods.inbuilt.nativemod.PojavControlsMod;
 import org.levimc.launcher.core.mods.inbuilt.nativemod.HotbarSlotMod;
+import org.levimc.launcher.core.mods.inbuilt.nativemod.SkyNoxNative;
 import org.levimc.launcher.ui.dialogs.LogcatOverlayManager;
 import org.levimc.pojavcontrols.PojavControls;
 import org.levimc.pojavcontrols.PojavControlsHost;
@@ -22,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 
 public class InbuiltOverlayManager {
+    private static final String TAG = "SkyNoxOverlays";
+
     public interface HudEditorSelectionListener {
         void onHudEditorSelectionChanged(int currentSizeDp);
     }
@@ -77,6 +80,7 @@ public class InbuiltOverlayManager {
     private volatile boolean activityActive = true;
     private volatile boolean disposed;
     private volatile long lastRuntimeUpdate = -50L;
+    private volatile boolean nativeGameplayActive;
     private final Runnable runtimeUpdate = () -> {
         runtimeUpdateQueued.set(false);
         if (!isRuntimeEnabled()) return;
@@ -115,6 +119,7 @@ public class InbuiltOverlayManager {
 
     public void showModMenu() {
         if (!modMenuEnabled) return;
+        updateGameplaySignal(false);
         activity.runOnUiThread(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             releaseKeybinds();
@@ -256,17 +261,32 @@ public class InbuiltOverlayManager {
     }
 
     public void handleModToggle(String modId, boolean enabled) {
-        boolean wasEnabled = modActiveStates.getOrDefault(modId, false);
-        modActiveStates.put(modId, enabled);
-        
-        if (enabled && !wasEnabled) {
-            showModOverlay(modId);
-        } else if (!enabled) {
-            releaseModKeybind(modId);
-            if (wasEnabled) hideModOverlay(modId);
-            else {
-                BaseOverlayButton controller = keybindControllers.get(modId);
-                if (controller != null) controller.hide();
+        try {
+            boolean wasEnabled = modActiveStates.getOrDefault(modId, false);
+            modActiveStates.put(modId, enabled);
+
+            if (enabled && !wasEnabled) {
+                showModOverlay(modId);
+            } else if (!enabled) {
+                releaseModKeybind(modId);
+                if (wasEnabled) hideModOverlay(modId);
+                else {
+                    BaseOverlayButton controller = keybindControllers.get(modId);
+                    if (controller != null) controller.hide();
+                }
+            }
+        } catch (Throwable error) {
+            // One broken module must never take the rest of the menu down with it.
+            android.util.Log.e(TAG, "Failed to toggle module " + modId, error);
+            modActiveStates.put(modId, false);
+            InbuiltModManager.getInstance(activity).setInbuiltModEnabled(modId, false);
+            BaseOverlayButton broken = modOverlayMap.remove(modId);
+            if (broken != null) {
+                try {
+                    broken.hide();
+                } catch (Throwable ignored) {
+                }
+                overlays.remove(broken);
             }
         }
     }
@@ -306,7 +326,24 @@ public class InbuiltOverlayManager {
         if (modOverlayMap.containsKey(modId)) {
             return;
         }
+        try {
+            showModOverlayInternal(modId);
+        } catch (Throwable error) {
+            android.util.Log.e(TAG, "Failed to show overlay for " + modId, error);
+            BaseOverlayButton broken = modOverlayMap.remove(modId);
+            if (broken != null) {
+                try {
+                    broken.hide();
+                } catch (Throwable ignored) {
+                }
+                overlays.remove(broken);
+            }
+            modActiveStates.put(modId, false);
+            InbuiltModManager.getInstance(activity).setInbuiltModEnabled(modId, false);
+        }
+    }
 
+    private void showModOverlayInternal(String modId) {
         InbuiltModManager manager = InbuiltModManager.getInstance(activity);
         
         android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
@@ -781,6 +818,7 @@ public class InbuiltOverlayManager {
     public void hideAllOverlays() {
         disposed = true;
         activityActive = false;
+        updateGameplaySignal(false);
         runtimeHandler.removeCallbacks(runtimeUpdate);
         runtimeUpdateQueued.set(false);
         releaseModMenuShortcut();
@@ -863,6 +901,7 @@ public class InbuiltOverlayManager {
             hudOverlay.hide();
             hudOverlay = null;
         }
+        SkyNoxNative.trimMemory();
         instance = null;
     }
 
@@ -1197,6 +1236,7 @@ public class InbuiltOverlayManager {
             if (entry.getKey().startsWith(ModIds.HOTBAR_SLOT + ":")) continue;
             manager.setOverlayPosition(entry.getKey(), centerX, centerY);
             entry.getValue().updatePosition(centerX, centerY);
+            entry.getValue().applyConfigurationChanges();
         }
 
         if (!hotbarSlotOverlayMap.isEmpty()) {
@@ -1225,10 +1265,32 @@ public class InbuiltOverlayManager {
         if (fpsDisplayOverlay != null) {
             manager.setOverlayPosition(ModIds.FPS_DISPLAY, centerX, centerY);
             fpsDisplayOverlay.updatePosition(centerX, centerY);
+            fpsDisplayOverlay.applyConfigurationChanges();
         }
         if (cpsDisplayOverlay != null) {
             manager.setOverlayPosition(ModIds.CPS_DISPLAY, centerX, centerY);
             cpsDisplayOverlay.updatePosition(centerX, centerY);
+            cpsDisplayOverlay.applyConfigurationChanges();
+        }
+        if (coordinatesHudOverlay != null) {
+            manager.setOverlayPosition(ModIds.COORDINATES_HUD, centerX, centerY);
+            coordinatesHudOverlay.updatePosition(centerX, centerY);
+            coordinatesHudOverlay.applyConfigurationChanges();
+        }
+        if (speedHudOverlay != null) {
+            manager.setOverlayPosition(ModIds.SPEED_HUD, centerX, centerY);
+            speedHudOverlay.updatePosition(centerX, centerY);
+            speedHudOverlay.applyConfigurationChanges();
+        }
+        if (frameTimeHudOverlay != null) {
+            manager.setOverlayPosition(ModIds.FRAME_TIME_HUD, centerX, centerY);
+            frameTimeHudOverlay.updatePosition(centerX, centerY);
+            frameTimeHudOverlay.applyConfigurationChanges();
+        }
+        if (keystrokesHudOverlay != null) {
+            manager.setOverlayPosition(ModIds.KEYSTROKES_HUD, centerX, centerY);
+            keystrokesHudOverlay.updatePosition(centerX, centerY);
+            keystrokesHudOverlay.applyConfigurationChanges();
         }
         
         java.util.Set<String> explicitHudModules = new java.util.HashSet<>();
@@ -1270,14 +1332,38 @@ public class InbuiltOverlayManager {
     }
 
     public void tick() {
-        if (!modMenuEnabled || !activityActive || disposed) return;
+        if (!modMenuEnabled || !activityActive || disposed) {
+            updateGameplaySignal(false);
+            return;
+        }
+        updateGameplaySignal(computeGameplayActive());
         if (android.os.SystemClock.uptimeMillis() - lastRuntimeUpdate < 50L) return;
         if (runtimeUpdateQueued.compareAndSet(false, true)) runtimeHandler.post(runtimeUpdate);
+    }
+
+    /**
+     * Gameplay is the only state where module rendering is allowed. The home screen,
+     * pause menu, inventory and the in-game Mod Menu all report false.
+     */
+    private boolean computeGameplayActive() {
+        boolean hudScreenOpen = org.levimc.launcher.preloader.PreloaderInput.isHudScreenOpen();
+        boolean menuOpen = org.levimc.launcher.preloader.PreloaderInput.isPauseMenuOpen()
+                || org.levimc.launcher.preloader.PreloaderInput.isShowingMenu();
+        return hudScreenOpen && !menuOpen && !isModMenuShowing();
+    }
+
+    private void updateGameplaySignal(boolean active) {
+        if (nativeGameplayActive == active) return;
+        nativeGameplayActive = active;
+        SkyNoxNative.setGameplayActive(active);
     }
 
     public void setActivityActive(boolean active) {
         if (disposed || activityActive == active) return;
         activityActive = active;
+        if (!active) {
+            updateGameplaySignal(false);
+        }
         if (hudOverlay != null) hudOverlay.setRuntimeActive(active);
         if (fpsDisplayOverlay != null) fpsDisplayOverlay.setRuntimeActive(active);
         if (cpsDisplayOverlay != null) cpsDisplayOverlay.setRuntimeActive(active);
@@ -1306,6 +1392,7 @@ public class InbuiltOverlayManager {
         boolean isShowingMenu = org.levimc.launcher.preloader.PreloaderInput.isShowingMenu();
         boolean isFloatingModMenuButtonHidden = ExternalModBridge.isFloatingModMenuButtonHidden();
         boolean showGameOverlays = isHudScreenOpen && !isShowingMenu && !isPauseOpen;
+        updateGameplaySignal(showGameOverlays && !isModMenuShowing());
         boolean hideLauncherOverlays = launcherHudHidden && manager.isLauncherHudHideEnabled();
         if (!showGameOverlays && hasPressedKeybinds) activity.runOnUiThread(this::releaseKeybinds);
         boolean inbuiltVisible = hudEditorMode || showGameOverlays;
@@ -1352,6 +1439,8 @@ public class InbuiltOverlayManager {
         lastVisibilityStateHash = stateHash;
 
         activity.runOnUiThread(() -> {
+            if (!isRuntimeEnabled()) return;
+            try {
             PojavControls.setHudVisible(!hideLauncherOverlays);
             LogcatOverlayManager logcatManager = LogcatOverlayManager.getInstance();
             if (logcatManager != null) logcatManager.setGameHudHidden(hideLauncherOverlays);
@@ -1420,6 +1509,9 @@ public class InbuiltOverlayManager {
                     hideLauncherOverlays, inbuiltVisible, manager);
             setTelemetryVisibility(keystrokesHudOverlay, ModIds.KEYSTROKES_HUD,
                     hideLauncherOverlays, inbuiltVisible, manager);
+            } catch (Throwable error) {
+                android.util.Log.e(TAG, "HUD visibility update failed", error);
+            }
         });
     }
 }

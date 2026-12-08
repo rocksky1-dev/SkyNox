@@ -39,7 +39,9 @@ public final class CompatibilityRegistry {
         SKYNOX_EGL,
         SKYNOX_CAMERA_SHAKE,
         SKYNOX_PARTICLE_ENGINE,
-        SKYNOX_LEVEL_CAMERA
+        SKYNOX_LEVEL_CAMERA,
+        PACK_BASED,
+        SHADER_MANAGER
     }
 
     private CompatibilityRegistry() {
@@ -109,6 +111,14 @@ public final class CompatibilityRegistry {
             case SKYNOX_LEVEL_CAMERA:
                 return skyNoxHook(context, skyNoxLoaded, hookMask, HOOK_LEVEL_CAMERA, version);
 
+            case PACK_BASED:
+                return ModuleCompatibility.of(FeatureState.EXPERIMENTAL,
+                        context.getString(R.string.skynox_compat_reason_pack_reload));
+
+            case SHADER_MANAGER:
+                return ModuleCompatibility.of(FeatureState.EXPERIMENTAL,
+                        context.getString(R.string.skynox_compat_reason_shader_engine, version));
+
             default:
                 return ModuleCompatibility.of(FeatureState.EXPERIMENTAL, "");
         }
@@ -139,6 +149,7 @@ public final class CompatibilityRegistry {
                 return Requirement.JAVA_ONLY;
             case ModIds.UNCAP_FPS:
             case ModIds.MOTION_BLUR:
+            case ModIds.FULLBRIGHT:
             case ModIds.FRAME_TIME_HUD:
                 return Requirement.SKYNOX_EGL;
             case ModIds.COORDINATES_HUD:
@@ -148,6 +159,11 @@ public final class CompatibilityRegistry {
                 return Requirement.SKYNOX_CAMERA_SHAKE;
             case ModIds.PARTICLE_OPTIMIZER:
                 return Requirement.SKYNOX_PARTICLE_ENGINE;
+            case ModIds.ARMOR_HUD:
+            case ModIds.CUSTOM_CROSSHAIR:
+                return Requirement.PACK_BASED;
+            case ModIds.SHADER_PACKS:
+                return Requirement.SHADER_MANAGER;
             default:
                 return Requirement.INBUILT_NATIVE;
         }

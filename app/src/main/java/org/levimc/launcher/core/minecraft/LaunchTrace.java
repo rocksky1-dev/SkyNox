@@ -110,6 +110,11 @@ public final class LaunchTrace {
         return SystemClock.elapsedRealtime() - startedElapsedMs;
     }
 
+    /** Start timestamp captured when the launch intent was created. */
+    public long getStartedElapsedMs() {
+        return startedElapsedMs;
+    }
+
     public String getSessionId() {
         return sessionId;
     }

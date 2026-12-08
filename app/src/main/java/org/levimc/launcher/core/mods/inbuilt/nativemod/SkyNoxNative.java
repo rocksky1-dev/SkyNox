@@ -1,5 +1,7 @@
 package org.levimc.launcher.core.mods.inbuilt.nativemod;
 
+import android.os.Build;
+
 public final class SkyNoxNative {
     private static volatile boolean loaded = false;
 
@@ -21,33 +23,54 @@ public final class SkyNoxNative {
     }
 
     public static boolean initHooks() {
+        return initHooks("");
+    }
+
+    public static boolean initHooks(String minecraftVersion) {
         if (!loadLibrary()) return false;
         try {
-            return nativeInit();
+            return nativeInitWithVersion(
+                    minecraftVersion == null ? "" : minecraftVersion,
+                    Build.VERSION.SDK_INT);
         } catch (Throwable ignored) {
             return false;
         }
     }
 
-    public static void setUncapVsync(boolean enabled) {
-        if (!loadLibrary()) return;
+    public static boolean setUncapVsync(boolean enabled) {
+        if (!loadLibrary()) return false;
         try {
-            nativeSetUncapVsync(enabled);
-        } catch (Throwable ignored) {}
+            return nativeSetUncapVsync(enabled);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
-    public static void setMotionBlur(boolean enabled, float intensity) {
-        if (!loadLibrary()) return;
+    public static boolean setMotionBlur(boolean enabled, float intensity) {
+        if (!loadLibrary()) return false;
         try {
-            nativeSetMotionBlur(enabled, intensity);
-        } catch (Throwable ignored) {}
+            return nativeSetMotionBlur(enabled, intensity);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
-    public static void setNoHurtCam(boolean enabled) {
-        if (!loadLibrary()) return;
+    public static boolean setFullbright(boolean enabled, float strength) {
+        if (!loadLibrary()) return false;
         try {
-            nativeSetNoHurtCam(enabled);
-        } catch (Throwable ignored) {}
+            return nativeSetFullbright(enabled, strength);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean setNoHurtCam(boolean enabled) {
+        if (!loadLibrary()) return false;
+        try {
+            return nativeSetNoHurtCam(enabled);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public static void setThirdPersonNametag(boolean enabled) {
@@ -57,11 +80,13 @@ public final class SkyNoxNative {
         } catch (Throwable ignored) {}
     }
 
-    public static void setParticleOptimizer(boolean enabled) {
-        if (!loadLibrary()) return;
+    public static boolean setParticleOptimizer(boolean enabled) {
+        if (!loadLibrary()) return false;
         try {
-            nativeSetParticleOptimizer(enabled);
-        } catch (Throwable ignored) {}
+            return nativeSetParticleOptimizer(enabled);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public static void setAnimationOptimizer(boolean enabled) {
@@ -85,12 +110,32 @@ public final class SkyNoxNative {
         } catch (Throwable ignored) {}
     }
 
+    /**
+     * Tells SkyLibs whether Minecraft is currently showing gameplay (a world or
+     * server) rather than a menu. All frame-cost modules gate on this.
+     */
+    public static void setGameplayActive(boolean active) {
+        if (!loadLibrary()) return;
+        try {
+            nativeSetGameplayActive(active);
+        } catch (Throwable ignored) {}
+    }
+
+    public static boolean isGameplayActive() {
+        if (!loaded) return false;
+        try {
+            return nativeIsGameplayActive();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public static boolean isInGameHudActive() {
-        if (!loaded) return true;
+        if (!loaded) return false;
         try {
             return nativeIsInGameHudActive();
         } catch (Throwable ignored) {
-            return true;
+            return false;
         }
     }
 
@@ -146,15 +191,19 @@ public final class SkyNoxNative {
         } catch (Throwable ignored) {}
     }
 
+    private static native boolean nativeInitWithVersion(String minecraftVersion, int sdkInt);
     private static native boolean nativeInit();
-    private static native void nativeSetUncapVsync(boolean enabled);
-    private static native void nativeSetMotionBlur(boolean enabled, float intensity);
-    private static native void nativeSetNoHurtCam(boolean enabled);
+    private static native boolean nativeSetUncapVsync(boolean enabled);
+    private static native boolean nativeSetMotionBlur(boolean enabled, float intensity);
+    private static native boolean nativeSetFullbright(boolean enabled, float strength);
+    private static native boolean nativeSetNoHurtCam(boolean enabled);
     private static native void nativeSetThirdPersonNametag(boolean enabled);
-    private static native void nativeSetParticleOptimizer(boolean enabled);
+    private static native boolean nativeSetParticleOptimizer(boolean enabled);
     private static native void nativeSetAnimationOptimizer(boolean enabled);
     private static native void nativeSetCustomFog(boolean enabled);
     private static native void nativeSetFreecam(boolean enabled, float dx, float dy, float dz);
+    private static native void nativeSetGameplayActive(boolean active);
+    private static native boolean nativeIsGameplayActive();
     private static native boolean nativeIsInGameHudActive();
     private static native boolean nativeGetCameraPos(float[] outPos);
     private static native float nativeGetSpeedBps();

@@ -1,4 +1,13 @@
 <resources>
+    <!-- SkyNox loading screen / brand accents -->
+    <color name="loading_background">#08060C</color>
+    <color name="skynox_pink">#FF5FA2</color>
+    <color name="skynox_pink_light">#FF9CC8</color>
+    <color name="skynox_pink_dim">#66FF5FA2</color>
+    <color name="loading_text_primary">#F2F2F7</color>
+    <color name="loading_text_secondary">#B9B9C6</color>
+    <color name="loading_log_text">#E8E8F0</color>
+
     <!-- SkyNox Client Light Palette (Ice & Sky Blue) -->
     <color name="primary">#0284C7</color>
     <color name="on_primary">#FFFFFF</color>

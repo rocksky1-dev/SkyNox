@@ -10,13 +10,20 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
+import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Installs and syncs the Default SkyNox Resource Pack into Minecraft Bedrock's
@@ -27,31 +34,77 @@ public final class SkyNoxPackInstaller {
     private static final String ASSET_ROOT = "skynox_pack";
     private static final String PACK_DIR_NAME = "skynox_default_pack";
     private static final String PACK_UUID = "f507792b-4da5-4d83-9f90-17cb50e36b7f";
-    private static final int[] PACK_VERSION = {1, 0, 0};
+    private static final int[] PACK_VERSION = {1, 0, 1};
+    private static final String BUILD_STAMP = ".skynox_pack_build";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private SkyNoxPackInstaller() {}
 
     public static void sync(Context context, File... gameDataDirs) {
-        if (context == null || gameDataDirs == null) return;
+        syncContent(context, gameDataDirs);
+        registerGlobal(gameDataDirs);
+    }
+
+    /**
+     * Copies the bundled pack only when its build stamp is missing or stale, then applies
+     * module config. This removes a full delete-and-copy of every pack file from every
+     * launch while keeping the pack contents deterministic after an app update.
+     *
+     * @return number of game-data directories that have a usable pack
+     */
+    public static int syncContent(Context context, File... gameDataDirs) {
+        if (context == null || gameDataDirs == null) return 0;
+        String stampValue = buildStampValue();
+        int synced = 0;
 
         for (File gameDataDir : gameDataDirs) {
             if (gameDataDir == null) continue;
             try {
                 File resourcePacksDir = new File(gameDataDir, "resource_packs");
                 File targetPackDir = new File(resourcePacksDir, PACK_DIR_NAME);
-                File mcpeDir = new File(gameDataDir, "minecraftpe");
                 if (!resourcePacksDir.isDirectory() && !resourcePacksDir.mkdirs()) continue;
+
+                File stampFile = new File(targetPackDir, BUILD_STAMP);
+                boolean cacheHit = targetPackDir.isDirectory()
+                        && new File(targetPackDir, "manifest.json").isFile()
+                        && new File(targetPackDir, "config.json").isFile()
+                        && stampFile.isFile()
+                        && stampValue.equals(new String(Files.readAllBytes(stampFile.toPath()),
+                        StandardCharsets.UTF_8).trim());
+                if (!cacheHit) {
+                    // Wipe stale files from previous pack builds so no old JSONs conflict.
+                    deleteRecursively(targetPackDir);
+                    copyAssetTree(context.getAssets(), ASSET_ROOT, targetPackDir);
+                    //noinspection ResultOfMethodCallIgnored
+                    stampFile.getParentFile().mkdirs();
+                    Files.write(stampFile.toPath(), stampValue.getBytes(StandardCharsets.UTF_8));
+                }
+                applyModuleConfig(context, targetPackDir);
+                synced++;
+            } catch (Throwable ignored) {
+            }
+        }
+        return synced;
+    }
+
+    /** Writes the global pack entry only after content sync and after other pack writers. */
+    public static void registerGlobal(File... gameDataDirs) {
+        if (gameDataDirs == null) return;
+        for (File gameDataDir : gameDataDirs) {
+            if (gameDataDir == null) continue;
+            try {
+                File targetPackDir = new File(new File(gameDataDir, "resource_packs"), PACK_DIR_NAME);
+                if (!new File(targetPackDir, "manifest.json").isFile()) continue;
+                File mcpeDir = new File(gameDataDir, "minecraftpe");
                 if (!mcpeDir.isDirectory() && !mcpeDir.mkdirs()) continue;
-
-                // Wipe stale files from previous pack builds so no old JSONs conflict
-                deleteRecursively(targetPackDir);
-                copyAssetTree(context.getAssets(), ASSET_ROOT, targetPackDir);
-
                 ensureGlobalPackRegistered(new File(mcpeDir, "global_resource_packs.json"));
             } catch (Throwable ignored) {
             }
         }
+    }
+
+    private static String buildStampValue() {
+        return PACK_VERSION[0] + "." + PACK_VERSION[1] + "." + PACK_VERSION[2];
     }
 
     private static void deleteRecursively(File file) {
@@ -97,11 +150,12 @@ public final class SkyNoxPackInstaller {
 
     private static void ensureGlobalPackRegistered(File globalFile) throws IOException {
         JsonArray others = new JsonArray();
+        JsonElement current = null;
         if (globalFile.isFile()) {
             try (FileReader reader = new FileReader(globalFile)) {
-                JsonElement parsed = JsonParser.parseReader(reader);
-                if (parsed != null && parsed.isJsonArray()) {
-                    for (JsonElement el : parsed.getAsJsonArray()) {
+                current = JsonParser.parseReader(reader);
+                if (current != null && current.isJsonArray()) {
+                    for (JsonElement el : current.getAsJsonArray()) {
                         if (el.isJsonObject()) {
                             JsonObject obj = el.getAsJsonObject();
                             if (obj.has("pack_id")
@@ -127,8 +181,100 @@ public final class SkyNoxPackInstaller {
         for (JsonElement el : others) {
             entries.add(el);
         }
+        if (current != null && current.equals(entries)) {
+            return; // Already at top priority with the expected version.
+        }
         try (FileWriter writer = new FileWriter(globalFile, false)) {
             GSON.toJson(entries, writer);
         }
+    }
+
+    private static final String[] ARMOR_ANCHORS = {
+            "top_left", "top_middle", "top_right",
+            "left_middle", "center", "right_middle",
+            "bottom_left", "bottom_middle", "bottom_right"
+    };
+
+    /**
+     * Writes the Java module selections into the bundled pack's config before Minecraft
+     * loads it. Armor HUD and the custom crosshair are rendered by Minecraft's JSON UI
+     * with real inventory bindings (armor_items collection), not by a fake overlay.
+     */
+    private static void applyModuleConfig(Context context, File packDir) {
+        File configFile = new File(packDir, "config.json");
+        if (!configFile.isFile()) return;
+        try {
+            String text = new String(Files.readAllBytes(configFile.toPath()), StandardCharsets.UTF_8);
+            String original = text;
+            InbuiltModManager manager = InbuiltModManager.getInstance(context.getApplicationContext());
+
+            boolean armorEnabled = manager.resolveInbuiltModEnabled(ModIds.ARMOR_HUD, false);
+            int anchor = clamp(manager.getModInt(ModIds.ARMOR_HUD, "armor_anchor", 7), 0, 8);
+            int offsetX = clamp(manager.getModInt(ModIds.ARMOR_HUD, "armor_offset_x", -128), -400, 400);
+            int offsetY = clamp(manager.getModInt(ModIds.ARMOR_HUD, "armor_offset_y", -28), -400, 400);
+            int size = clamp(manager.getModInt(ModIds.ARMOR_HUD, "armor_size", 18), 12, 28);
+            boolean numberMode = manager.getModBool(ModIds.ARMOR_HUD, "armor_number_mode", false);
+
+            text = replaceBool(text, "\\$armorhud", armorEnabled);
+            text = replaceString(text, "\\$armorhud_anchor\\|default", ARMOR_ANCHORS[anchor]);
+            text = replaceArray(text, "\\$armorhud_offset\\|default", offsetX + ", " + offsetY);
+            text = replaceBool(text, "\\$armorhud_show_numbers\\|default", numberMode);
+            text = replaceNumber(text, "\\$armorhud_size\\|default", size);
+
+            boolean crosshairEnabled = manager.resolveInbuiltModEnabled(ModIds.CUSTOM_CROSSHAIR, false);
+            int preset = crosshairEnabled
+                    ? clamp(manager.getModInt(ModIds.CUSTOM_CROSSHAIR, "crosshair_preset", 1), 1, 33)
+                    : 1;
+            int color = crosshairEnabled
+                    ? clamp(manager.getModInt(ModIds.CUSTOM_CROSSHAIR, "crosshair_color", 1), 1, 9)
+                    : 1;
+            boolean outlines = crosshairEnabled
+                    && manager.getModBool(ModIds.CUSTOM_CROSSHAIR, "crosshair_outlines", false);
+            text = replaceNumber(text, "\\$crosshair_default_preset_index", preset);
+            text = replaceNumber(text, "\\$crosshair_color_default_preset_index", color);
+            text = replaceBool(text, "\\$show_crosshair_outlines", outlines);
+
+            if (!text.equals(original)) {
+                Files.write(configFile.toPath(), text.getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Throwable ignored) {
+            // The bundled pack still works with its shipped defaults.
+        }
+    }
+
+    private static String replaceBool(String text, String key, boolean value) {
+        return replaceGroups(text, "(\"" + key + "\"\\s*:\\s*)(true|false)",
+                String.valueOf(value), false);
+    }
+
+    private static String replaceNumber(String text, String key, int value) {
+        return replaceGroups(text, "(\"" + key + "\"\\s*:\\s*)[0-9.]+",
+                String.valueOf(value), false);
+    }
+
+    private static String replaceString(String text, String key, String value) {
+        return replaceGroups(text, "(\"" + key + "\"\\s*:\\s*\")[^\"]*(\")", value, true);
+    }
+
+    private static String replaceArray(String text, String key, String value) {
+        return replaceGroups(text, "(\"" + key + "\"\\s*:\\s*\\[)[^\\]]*(\\])", value, true);
+    }
+
+    private static String replaceGroups(String text, String regex, String value,
+                                        boolean keepSuffixGroup) {
+        Matcher matcher = Pattern.compile(regex).matcher(text);
+        if (!matcher.find()) return text;
+        StringBuilder result = new StringBuilder(text.length() + 16);
+        result.append(text, 0, matcher.start());
+        result.append(matcher.group(1)).append(value);
+        if (keepSuffixGroup && matcher.groupCount() >= 2) {
+            result.append(matcher.group(2));
+        }
+        result.append(text, matcher.end(), text.length());
+        return result.toString();
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 }

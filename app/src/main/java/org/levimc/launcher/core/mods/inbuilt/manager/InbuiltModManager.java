@@ -439,7 +439,13 @@ public class InbuiltModManager {
         for (String k : prefs.getAll().keySet()) {
             if (k.startsWith(KEY_OVERLAY_POSITION_X_PREFIX)
                     || k.startsWith(KEY_OVERLAY_POSITION_Y_PREFIX)
-                    || k.startsWith(KEY_OVERLAY_LOCK_PREFIX)) {
+                    || k.startsWith(KEY_OVERLAY_LOCK_PREFIX)
+                    || k.startsWith(KEY_OVERLAY_BUTTON_SIZE_PREFIX)
+                    || k.startsWith(KEY_OVERLAY_OPACITY_PREFIX)
+                    || k.startsWith("skynox_cfg_int_armor_hud_")
+                    || k.startsWith("skynox_cfg_bool_armor_hud_")
+                    || k.startsWith("skynox_cfg_int_custom_crosshair_")
+                    || k.startsWith("skynox_cfg_bool_custom_crosshair_")) {
                 editor.remove(k);
             }
         }

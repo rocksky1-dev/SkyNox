@@ -20,6 +20,10 @@ public final class ModIds {
     public static final String MOTION_BLUR = "motion_blur";
     public static final String NO_HURT_CAM = "no_hurt_cam";
     public static final String PARTICLE_OPTIMIZER = "particle_optimizer";
+    public static final String FULLBRIGHT = "fullbright";
+    public static final String ARMOR_HUD = "armor_hud";
+    public static final String CUSTOM_CROSSHAIR = "custom_crosshair";
+    public static final String SHADER_PACKS = "shader_packs";
     public static final String COORDINATES_HUD = "coordinates_hud";
     public static final String SPEED_HUD = "speed_hud";
     public static final String FRAME_TIME_HUD = "frame_time_hud";
