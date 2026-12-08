@@ -805,6 +805,9 @@
     <string name="skynox_mod_armor_hud_desc">Displays the four equipped armor slots with real item icons and durability, rendered by the bundled pack from Minecraft\'s armor_items collection. Changes apply after the world or pack UI reloads.</string>
     <string name="skynox_mod_custom_crosshair">Custom Crosshair</string>
     <string name="skynox_mod_custom_crosshair_desc">Selects one of the bundled crosshair presets, colors and outlines. The crosshair is rendered by Minecraft\'s JSON UI, not overlaid as a separate view.</string>
+    <string name="skynox_mod_java_hand_swing">Java Hand Swing</string>
+    <string name="skynox_mod_java_hand_swing_desc">While enabled, its activation key sends one real primary attack/swing input through the same preloader bridge as Pojav Controls. In air this produces the hand swing; if the crosshair is on a block or entity it is a normal attack. It is not a cosmetic-only animation, so choose the keybind carefully.</string>
+    <string name="skynox_compat_reason_preloader_input">Uses the preloader input bridge. A cosmetic-only swing needs a native Player::swing hook that is not available for this Minecraft build.</string>
     <string name="skynox_mod_shader_packs">Shader Packs</string>
     <string name="skynox_mod_shader_packs_desc">Detects the Bedrock renderer, lists Java Edition shader presets honestly and imports genuine RenderDragon packs. Java OptiFine/Iris shaders are marked unsupported.</string>
     <string name="skynox_armor_number_mode">Durability as number</string>

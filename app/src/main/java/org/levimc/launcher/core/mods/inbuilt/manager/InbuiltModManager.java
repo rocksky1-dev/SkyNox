@@ -92,6 +92,7 @@ public class InbuiltModManager {
         if (ModIds.ZOOM.equals(modId)) return KeyEvent.KEYCODE_C;
         if (ModIds.AUTO_SPRINT.equals(modId)) return KeyEvent.KEYCODE_CTRL_LEFT;
         if (ModIds.SNAPLOOK.equals(modId)) return KeyEvent.KEYCODE_X;
+        if (ModIds.JAVA_HAND_SWING.equals(modId)) return KeyEvent.KEYCODE_V;
         return KeyEvent.KEYCODE_UNKNOWN;
     }
 

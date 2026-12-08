@@ -40,6 +40,7 @@ public final class CompatibilityRegistry {
         SKYNOX_CAMERA_SHAKE,
         SKYNOX_PARTICLE_ENGINE,
         SKYNOX_LEVEL_CAMERA,
+        PRELOADER_INPUT,
         PACK_BASED,
         SHADER_MANAGER
     }
@@ -111,6 +112,10 @@ public final class CompatibilityRegistry {
             case SKYNOX_LEVEL_CAMERA:
                 return skyNoxHook(context, skyNoxLoaded, hookMask, HOOK_LEVEL_CAMERA, version);
 
+            case PRELOADER_INPUT:
+                return ModuleCompatibility.of(FeatureState.EXPERIMENTAL,
+                        context.getString(R.string.skynox_compat_reason_preloader_input));
+
             case PACK_BASED:
                 return ModuleCompatibility.of(FeatureState.EXPERIMENTAL,
                         context.getString(R.string.skynox_compat_reason_pack_reload));
@@ -162,6 +167,8 @@ public final class CompatibilityRegistry {
             case ModIds.ARMOR_HUD:
             case ModIds.CUSTOM_CROSSHAIR:
                 return Requirement.PACK_BASED;
+            case ModIds.JAVA_HAND_SWING:
+                return Requirement.PRELOADER_INPUT;
             case ModIds.SHADER_PACKS:
                 return Requirement.SHADER_MANAGER;
             default:

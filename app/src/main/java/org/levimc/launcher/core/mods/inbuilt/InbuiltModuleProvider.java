@@ -129,6 +129,9 @@ public final class InbuiltModuleProvider {
         mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_CROSSHAIR,
                 R.string.skynox_mod_custom_crosshair, R.string.skynox_mod_custom_crosshair_desc,
                 groupName, ModuleCategory.PVP));
+        mods.add(create(activity, manager, overlayManager, ModIds.JAVA_HAND_SWING,
+                R.string.skynox_mod_java_hand_swing, R.string.skynox_mod_java_hand_swing_desc,
+                groupName, ModuleCategory.PVP));
         mods.add(create(activity, manager, overlayManager, ModIds.SHADER_PACKS,
                 R.string.skynox_mod_shader_packs, R.string.skynox_mod_shader_packs_desc,
                 groupName, ModuleCategory.VISUALS));
@@ -359,6 +362,10 @@ public final class InbuiltModuleProvider {
                     context.getString(R.string.skynox_crosshair_outlines),
                     UnifiedMod.ConfigType.TOGGLE, "false", "", "",
                     String.valueOf(manager.getModBool(modId, CFG_CROSSHAIR_OUTLINES, false))));
+            return configs;
+        }
+        if (ModIds.JAVA_HAND_SWING.equals(modId)) {
+            configs.add(activationKeybind(context, manager, modId));
             return configs;
         }
         if (ModIds.POJAV_CONTROLS.equals(modId)) {

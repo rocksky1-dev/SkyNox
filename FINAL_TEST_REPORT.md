@@ -38,6 +38,7 @@ The `ls` result confirms `preloader/` and `libHttpClient/` are absent.
 | Bedrock RenderDragon pack manager | NOT TESTED | code path exists; no APK/device |
 | Vanilla default / restoration | NOT TESTED | code default is Vanilla; no device run |
 | Armor HUD / custom crosshair pack UI | NOT TESTED | experimental; requires world/pack reload |
+| Java Hand Swing module | PASS (source-level) | Keybind sends one primary input through `PreloaderInput`; real hand swing in air, normal attack on block/entity; device NOT TESTED |
 | Build APK | BLOCKED | no JDK/SDK/NDK; submodules/config files missing; classifier outage |
 | Gradle tests | BLOCKED | same |
 | Gradle lint | BLOCKED | same |

@@ -414,6 +414,31 @@ public class TelemetryHudOverlay {
         applySize();
     }
 
+    /** Moves the overlay from layout code (HUD-editor reset, profile restore). */
+    public void updatePosition(int x, int y) {
+        if (!isShowing || overlayView == null) return;
+        try {
+            if (wmParams != null && windowManager != null) {
+                OverlayBounds.Position position =
+                        OverlayBounds.clampPosition(activity, overlayView, x, y);
+                wmParams.x = position.x;
+                wmParams.y = position.y;
+                windowManager.updateViewLayout(overlayView, wmParams);
+            } else {
+                FrameLayout.LayoutParams params =
+                        (FrameLayout.LayoutParams) overlayView.getLayoutParams();
+                if (params == null) return;
+                OverlayBounds.Position position =
+                        OverlayBounds.clampPosition(activity, overlayView, x, y);
+                params.leftMargin = position.x;
+                params.topMargin = position.y;
+                overlayView.setLayoutParams(params);
+            }
+        } catch (Exception ignored) {
+            // Window token can disappear during activity teardown; ignore position updates.
+        }
+    }
+
     public void setVisibility(int visibility) {
         if (overlayView != null && overlayView.getVisibility() != visibility) {
             overlayView.setVisibility(visibility);

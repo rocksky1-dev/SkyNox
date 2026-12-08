@@ -23,6 +23,7 @@ public final class ModIds {
     public static final String FULLBRIGHT = "fullbright";
     public static final String ARMOR_HUD = "armor_hud";
     public static final String CUSTOM_CROSSHAIR = "custom_crosshair";
+    public static final String JAVA_HAND_SWING = "java_hand_swing";
     public static final String SHADER_PACKS = "shader_packs";
     public static final String COORDINATES_HUD = "coordinates_hud";
     public static final String SPEED_HUD = "speed_hud";

@@ -37,7 +37,7 @@ public class InbuiltOverlayManager {
             ModIds.QUICK_DROP, ModIds.CAMERA_PERSPECTIVE, ModIds.TOGGLE_HUD,
             ModIds.AUTO_SPRINT, ModIds.ZOOM, ModIds.FPS_DISPLAY, ModIds.CPS_DISPLAY,
             ModIds.SNAPLOOK, ModIds.VIRTUAL_CURSOR, ModIds.GYRO,
-            ModIds.POJAV_CONTROLS, ModIds.HOTBAR_SLOT
+            ModIds.POJAV_CONTROLS, ModIds.HOTBAR_SLOT, ModIds.JAVA_HAND_SWING
     };
     private final Map<String, Boolean> modActiveStates = new HashMap<>();
     private final Map<String, BaseOverlayButton> keybindControllers = new HashMap<>();
@@ -961,6 +961,19 @@ public class InbuiltOverlayManager {
     }
 
     private void activateKeybindAction(String modId) {
+        if (ModIds.JAVA_HAND_SWING.equals(modId)) {
+            // PojavControls' Java-style primary input: send a real click to the game.
+            // In air this produces the hand swing; on a block/entity it is an attack.
+            boolean enabled = modActiveStates.getOrDefault(modId, false)
+                    || InbuiltModManager.getInstance(activity)
+                    .resolveInbuiltModEnabled(modId, false);
+            if (!enabled) return;
+            org.levimc.launcher.preloader.PreloaderInput.onMouse(MotionEvent.BUTTON_PRIMARY, true);
+            runtimeHandler.postDelayed(() ->
+                    org.levimc.launcher.preloader.PreloaderInput.onMouse(
+                            MotionEvent.BUTTON_PRIMARY, false), 50L);
+            return;
+        }
         if (ModIds.FPS_DISPLAY.equals(modId) || ModIds.CPS_DISPLAY.equals(modId)
                 || ModIds.HOTBAR_SLOT.equals(modId) || ModIds.POJAV_CONTROLS.equals(modId)) {
             boolean enabled = !isModActive(modId);
