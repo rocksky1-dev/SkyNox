@@ -810,6 +810,17 @@
     <string name="skynox_compat_reason_preloader_input">Uses the preloader input bridge. A cosmetic-only swing needs a native Player::swing hook that is not available for this Minecraft build.</string>
     <string name="skynox_mod_shader_packs">Shader Packs</string>
     <string name="skynox_mod_shader_packs_desc">Detects the Bedrock renderer, lists Java Edition shader presets honestly and imports genuine RenderDragon packs. Java OptiFine/Iris shaders are marked unsupported.</string>
+    <string name="skynox_mod_direction_hud">Direction HUD</string>
+    <string name="skynox_mod_direction_hud_desc">Shows a live compass strip inside Minecraft\'s HUD, rendered by the bundled SkyNox JSON UI pack. Position, opacity and rotation can be configured; changes apply after the world or pack UI reloads.</string>
+    <string name="skynox_mod_bow_indicator">Bow Indicator</string>
+    <string name="skynox_mod_bow_indicator_desc">Shows a live bow draw indicator inside Minecraft\'s HUD, rendered by the bundled SkyNox JSON UI pack. Anchors, offset and opacity are configurable; changes apply after the world or pack UI reloads.</string>
+    <string name="skynox_mod_clock_compass">Clock &amp; Compass</string>
+    <string name="skynox_mod_clock_compass_desc">Shows Minecraft\'s clock, compass and recovery compass item renderers in a HUD widget, rendered by the bundled SkyNox JSON UI pack. Changes apply after the world or pack UI reloads.</string>
+    <string name="skynox_pack_anchor">Screen anchor (0-8)</string>
+    <string name="skynox_pack_offset_x">Horizontal offset (px)</string>
+    <string name="skynox_pack_offset_y">Vertical offset (px)</string>
+    <string name="skynox_pack_opacity">Opacity (%)</string>
+    <string name="skynox_pack_direction_rotation">Show rotation degrees</string>
     <string name="skynox_armor_number_mode">Durability as number</string>
     <string name="skynox_armor_anchor">Screen anchor (0-8)</string>
     <string name="skynox_armor_offset_x">Horizontal offset</string>

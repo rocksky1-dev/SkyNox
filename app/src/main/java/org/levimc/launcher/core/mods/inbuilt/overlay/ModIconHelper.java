@@ -27,6 +27,9 @@ public class ModIconHelper {
             case ModIds.FULLBRIGHT -> R.drawable.ic_fullbright;
             case ModIds.ARMOR_HUD -> R.drawable.ic_armor_hud;
             case ModIds.CUSTOM_CROSSHAIR -> R.drawable.ic_crosshair;
+            case ModIds.DIRECTION_HUD -> R.drawable.ic_world_location;
+            case ModIds.BOW_INDICATOR -> R.drawable.ic_cps;
+            case ModIds.CLOCK_COMPASS -> R.drawable.ic_sun;
             case ModIds.JAVA_HAND_SWING -> R.drawable.ic_sprint_normal;
             case ModIds.SHADER_PACKS -> R.drawable.ic_sun;
             case ModIds.COORDINATES_HUD -> R.drawable.ic_world_location;

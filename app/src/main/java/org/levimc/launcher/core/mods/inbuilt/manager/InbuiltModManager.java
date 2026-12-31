@@ -446,7 +446,11 @@ public class InbuiltModManager {
                     || k.startsWith("skynox_cfg_int_armor_hud_")
                     || k.startsWith("skynox_cfg_bool_armor_hud_")
                     || k.startsWith("skynox_cfg_int_custom_crosshair_")
-                    || k.startsWith("skynox_cfg_bool_custom_crosshair_")) {
+                    || k.startsWith("skynox_cfg_bool_custom_crosshair_")
+                    || k.startsWith("skynox_cfg_int_direction_hud_")
+                    || k.startsWith("skynox_cfg_bool_direction_hud_")
+                    || k.startsWith("skynox_cfg_int_bow_indicator_")
+                    || k.startsWith("skynox_cfg_int_clock_compass_")) {
                 editor.remove(k);
             }
         }

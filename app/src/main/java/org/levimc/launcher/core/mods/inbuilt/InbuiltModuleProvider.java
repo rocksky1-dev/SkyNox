@@ -56,6 +56,11 @@ public final class InbuiltModuleProvider {
     private static final String CFG_CROSSHAIR_PRESET = "crosshair_preset";
     private static final String CFG_CROSSHAIR_COLOR = "crosshair_color";
     private static final String CFG_CROSSHAIR_OUTLINES = "crosshair_outlines";
+    private static final String CFG_PACK_ANCHOR = "anchor";
+    private static final String CFG_PACK_OFFSET_X = "offset_x";
+    private static final String CFG_PACK_OFFSET_Y = "offset_y";
+    private static final String CFG_PACK_OPACITY = "opacity";
+    private static final String CFG_PACK_ROTATION = "rotation";
 
     private InbuiltModuleProvider() {
     }
@@ -129,6 +134,15 @@ public final class InbuiltModuleProvider {
         mods.add(create(activity, manager, overlayManager, ModIds.CUSTOM_CROSSHAIR,
                 R.string.skynox_mod_custom_crosshair, R.string.skynox_mod_custom_crosshair_desc,
                 groupName, ModuleCategory.PVP));
+        mods.add(create(activity, manager, overlayManager, ModIds.DIRECTION_HUD,
+                R.string.skynox_mod_direction_hud, R.string.skynox_mod_direction_hud_desc,
+                groupName, ModuleCategory.HUD));
+        mods.add(create(activity, manager, overlayManager, ModIds.BOW_INDICATOR,
+                R.string.skynox_mod_bow_indicator, R.string.skynox_mod_bow_indicator_desc,
+                groupName, ModuleCategory.PVP));
+        mods.add(create(activity, manager, overlayManager, ModIds.CLOCK_COMPASS,
+                R.string.skynox_mod_clock_compass, R.string.skynox_mod_clock_compass_desc,
+                groupName, ModuleCategory.HUD));
         mods.add(create(activity, manager, overlayManager, ModIds.JAVA_HAND_SWING,
                 R.string.skynox_mod_java_hand_swing, R.string.skynox_mod_java_hand_swing_desc,
                 groupName, ModuleCategory.PVP));
@@ -364,6 +378,35 @@ public final class InbuiltModuleProvider {
                     String.valueOf(manager.getModBool(modId, CFG_CROSSHAIR_OUTLINES, false))));
             return configs;
         }
+        if (isPackHudModule(modId)) {
+            configs.add(config(CFG_PACK_ANCHOR,
+                    context.getString(R.string.skynox_pack_anchor),
+                    UnifiedMod.ConfigType.SLIDER_INT,
+                    String.valueOf(defaultPackAnchor(modId)), "0", "8",
+                    String.valueOf(manager.getModInt(modId, CFG_PACK_ANCHOR, defaultPackAnchor(modId)))));
+            configs.add(config(CFG_PACK_OFFSET_X,
+                    context.getString(R.string.skynox_pack_offset_x),
+                    UnifiedMod.ConfigType.SLIDER_INT,
+                    String.valueOf(defaultPackOffsetX(modId)), "-400", "400",
+                    String.valueOf(manager.getModInt(modId, CFG_PACK_OFFSET_X, defaultPackOffsetX(modId)))));
+            configs.add(config(CFG_PACK_OFFSET_Y,
+                    context.getString(R.string.skynox_pack_offset_y),
+                    UnifiedMod.ConfigType.SLIDER_INT,
+                    String.valueOf(defaultPackOffsetY(modId)), "-400", "400",
+                    String.valueOf(manager.getModInt(modId, CFG_PACK_OFFSET_Y, defaultPackOffsetY(modId)))));
+            configs.add(config(CFG_PACK_OPACITY,
+                    context.getString(R.string.skynox_pack_opacity),
+                    UnifiedMod.ConfigType.SLIDER_INT,
+                    "70", "0", "100",
+                    String.valueOf(manager.getModInt(modId, CFG_PACK_OPACITY, 70))));
+            if (ModIds.DIRECTION_HUD.equals(modId)) {
+                configs.add(config(CFG_PACK_ROTATION,
+                        context.getString(R.string.skynox_pack_direction_rotation),
+                        UnifiedMod.ConfigType.TOGGLE, "false", "", "",
+                        String.valueOf(manager.getModBool(modId, CFG_PACK_ROTATION, false))));
+            }
+            return configs;
+        }
         if (ModIds.JAVA_HAND_SWING.equals(modId)) {
             configs.add(activationKeybind(context, manager, modId));
             return configs;
@@ -592,7 +635,32 @@ public final class InbuiltModuleProvider {
     }
 
     private static boolean isPackModule(String modId) {
-        return ModIds.ARMOR_HUD.equals(modId) || ModIds.CUSTOM_CROSSHAIR.equals(modId);
+        return ModIds.ARMOR_HUD.equals(modId) || ModIds.CUSTOM_CROSSHAIR.equals(modId)
+                || isPackHudModule(modId);
+    }
+
+    private static boolean isPackHudModule(String modId) {
+        return ModIds.DIRECTION_HUD.equals(modId)
+                || ModIds.BOW_INDICATOR.equals(modId)
+                || ModIds.CLOCK_COMPASS.equals(modId);
+    }
+
+    private static int defaultPackAnchor(String modId) {
+        if (ModIds.DIRECTION_HUD.equals(modId)) return 1;
+        if (ModIds.BOW_INDICATOR.equals(modId)) return 3;
+        return 6;
+    }
+
+    private static int defaultPackOffsetX(String modId) {
+        if (ModIds.DIRECTION_HUD.equals(modId)) return 9;
+        if (ModIds.BOW_INDICATOR.equals(modId)) return 2;
+        return 62;
+    }
+
+    private static int defaultPackOffsetY(String modId) {
+        if (ModIds.DIRECTION_HUD.equals(modId)) return 20;
+        if (ModIds.BOW_INDICATOR.equals(modId)) return 0;
+        return -76;
     }
 
     private static void setConfig(android.content.Context context, InbuiltModManager manager,
@@ -641,6 +709,34 @@ public final class InbuiltModuleProvider {
                     break;
                 case CFG_CROSSHAIR_OUTLINES:
                     manager.setModBool(mod.getId(), CFG_CROSSHAIR_OUTLINES, parseBoolean(value));
+                    break;
+                default:
+                    break;
+            }
+            Toast.makeText(context, R.string.skynox_pack_reload_hint,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (isPackHudModule(mod.getId())) {
+            switch (config.key) {
+                case CFG_PACK_ANCHOR:
+                    manager.setModInt(mod.getId(), CFG_PACK_ANCHOR,
+                            clamp(parseInt(value, defaultPackAnchor(mod.getId())), 0, 8));
+                    break;
+                case CFG_PACK_OFFSET_X:
+                    manager.setModInt(mod.getId(), CFG_PACK_OFFSET_X,
+                            clamp(parseInt(value, defaultPackOffsetX(mod.getId())), -400, 400));
+                    break;
+                case CFG_PACK_OFFSET_Y:
+                    manager.setModInt(mod.getId(), CFG_PACK_OFFSET_Y,
+                            clamp(parseInt(value, defaultPackOffsetY(mod.getId())), -400, 400));
+                    break;
+                case CFG_PACK_OPACITY:
+                    manager.setModInt(mod.getId(), CFG_PACK_OPACITY,
+                            clamp(parseInt(value, 70), 0, 100));
+                    break;
+                case CFG_PACK_ROTATION:
+                    manager.setModBool(mod.getId(), CFG_PACK_ROTATION, parseBoolean(value));
                     break;
                 default:
                     break;

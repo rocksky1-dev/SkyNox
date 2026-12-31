@@ -166,6 +166,9 @@ public final class CompatibilityRegistry {
                 return Requirement.SKYNOX_PARTICLE_ENGINE;
             case ModIds.ARMOR_HUD:
             case ModIds.CUSTOM_CROSSHAIR:
+            case ModIds.DIRECTION_HUD:
+            case ModIds.BOW_INDICATOR:
+            case ModIds.CLOCK_COMPASS:
                 return Requirement.PACK_BASED;
             case ModIds.JAVA_HAND_SWING:
                 return Requirement.PRELOADER_INPUT;

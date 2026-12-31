@@ -234,6 +234,12 @@ public final class SkyNoxPackInstaller {
             text = replaceNumber(text, "\\$crosshair_color_default_preset_index", color);
             text = replaceBool(text, "\\$show_crosshair_outlines", outlines);
 
+            text = applyDirectionHudConfig(text, manager);
+            text = applyPackHudConfig(text, manager, ModIds.BOW_INDICATOR, "bowindicator",
+                    3, 2, 0, 70);
+            text = applyPackHudConfig(text, manager, ModIds.CLOCK_COMPASS, "clockcompass",
+                    6, 62, -76, 70);
+
             if (!text.equals(original)) {
                 Files.write(configFile.toPath(), text.getBytes(StandardCharsets.UTF_8));
             }
@@ -242,14 +248,50 @@ public final class SkyNoxPackInstaller {
         }
     }
 
+    private static String applyDirectionHudConfig(String text, InbuiltModManager manager) {
+        boolean enabled = manager.resolveInbuiltModEnabled(ModIds.DIRECTION_HUD, false);
+        boolean rotation = manager.getModBool(ModIds.DIRECTION_HUD, "rotation", false);
+        int anchor = clamp(manager.getModInt(ModIds.DIRECTION_HUD, "anchor", 1), 0, 8);
+        int offsetX = clamp(manager.getModInt(ModIds.DIRECTION_HUD, "offset_x", 9), -400, 400);
+        int offsetY = clamp(manager.getModInt(ModIds.DIRECTION_HUD, "offset_y", 20), -400, 400);
+        int opacity = clamp(manager.getModInt(ModIds.DIRECTION_HUD, "opacity", 70), 0, 100);
+        String offset = offsetX + ", " + offsetY;
+        text = replaceBool(text, "\\$directionhud", enabled);
+        text = replaceBool(text, "\\$directionhud_rotation", rotation);
+        text = replaceString(text, "\\$directionhud_anchor\\|default", ARMOR_ANCHORS[anchor]);
+        text = replaceArray(text, "\\$directionhud_touch_offset", offset);
+        text = replaceArray(text, "\\$directionhud_mouse_controller_offset", offset);
+        return replaceNumberValue(text, "\\$directionhud_opacity\\|default",
+                String.format(Locale.ROOT, "%.2f", opacity / 100f));
+    }
+
+    private static String applyPackHudConfig(String text, InbuiltModManager manager, String modId,
+                                             String key, int defaultAnchor, int defaultOffsetX,
+                                             int defaultOffsetY, int defaultOpacity) {
+        boolean enabled = manager.resolveInbuiltModEnabled(modId, false);
+        int anchor = clamp(manager.getModInt(modId, "anchor", defaultAnchor), 0, 8);
+        int offsetX = clamp(manager.getModInt(modId, "offset_x", defaultOffsetX), -400, 400);
+        int offsetY = clamp(manager.getModInt(modId, "offset_y", defaultOffsetY), -400, 400);
+        int opacity = clamp(manager.getModInt(modId, "opacity", defaultOpacity), 0, 100);
+        text = replaceBool(text, "\\$" + key, enabled);
+        text = replaceString(text, "\\$" + key + "_anchor\\|default", ARMOR_ANCHORS[anchor]);
+        text = replaceArray(text, "\\$" + key + "_offset\\|default", offsetX + ", " + offsetY);
+        return replaceNumberValue(text, "\\$" + key + "_opacity\\|default",
+                String.format(Locale.ROOT, "%.2f", opacity / 100f));
+    }
+
     private static String replaceBool(String text, String key, boolean value) {
         return replaceGroups(text, "(\"" + key + "\"\\s*:\\s*)(true|false)",
                 String.valueOf(value), false);
     }
 
     private static String replaceNumber(String text, String key, int value) {
+        return replaceNumberValue(text, key, String.valueOf(value));
+    }
+
+    private static String replaceNumberValue(String text, String key, String value) {
         return replaceGroups(text, "(\"" + key + "\"\\s*:\\s*)[0-9.]+",
-                String.valueOf(value), false);
+                value, false);
     }
 
     private static String replaceString(String text, String key, String value) {
